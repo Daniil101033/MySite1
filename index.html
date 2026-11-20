@@ -1,0 +1,4220 @@
+<!--
+
+MIT License
+
+Copyright (c) 2026 Artyom Medin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<!DOCTYPE html>
+<html lang="ru" data-theme="sunny" class="booting">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Обо мне</title>
+
+    <script>
+        (function () {
+            try {
+                var raw = localStorage.getItem('owl-profile-v2');
+                if (raw) {
+                    var d = JSON.parse(raw);
+                    if (d && d.profile && d.profile.theme) {
+                        document.documentElement.dataset.theme = d.profile.theme;
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <style>
+        @property --ink     { syntax: "<color>"; inherits: true; initial-value: #1d1b4d; }
+        @property --paper   { syntax: "<color>"; inherits: true; initial-value: #fff8ec; }
+        @property --sun     { syntax: "<color>"; inherits: true; initial-value: #ffd23f; }
+        @property --coral   { syntax: "<color>"; inherits: true; initial-value: #ff6b6b; }
+        @property --mint    { syntax: "<color>"; inherits: true; initial-value: #3ddbb0; }
+        @property --bg1     { syntax: "<color>"; inherits: true; initial-value: #ff6b6b; }
+        @property --bg2     { syntax: "<color>"; inherits: true; initial-value: #ffd23f; }
+        @property --bg3     { syntax: "<color>"; inherits: true; initial-value: #3ddbb0; }
+        @property --shadow  { syntax: "<color>"; inherits: true; initial-value: #1d1b4d; }
+
+        :root, [data-theme="sunny"] {
+            --ink: #1d1b4d; --paper: #fff8ec; --sun: #ffd23f; --coral: #ff6b6b; --mint: #3ddbb0;
+            --bg1: #ff6b6b; --bg2: #ffd23f; --bg3: #3ddbb0; --shadow: #1d1b4d; --on-accent: #12112b;
+        }
+        [data-theme="night"] {
+            --ink: #e9e6ff; --paper: #1e1c38; --sun: #ffd23f; --coral: #ff5d8f; --mint: #35e0c0;
+            --bg1: #3a1f5e; --bg2: #0f0e22; --bg3: #221a44; --shadow: #05040f; --on-accent: #12112b;
+        }
+        [data-theme="forest"] {
+            --ink: #14352a; --paper: #f3fff8; --sun: #b8e986; --coral: #2fa66a; --mint: #7ce0b8;
+            --bg1: #2fa66a; --bg2: #b8e986; --bg3: #7ce0b8; --shadow: #14352a; --on-accent: #10301f;
+        }
+        [data-theme="sunset"] {
+            --ink: #3b1d3d; --paper: #fff5f8; --sun: #ffb26b; --coral: #ff7ab8; --mint: #c08bff;
+            --bg1: #ff7ab8; --bg2: #ffb26b; --bg3: #c08bff; --shadow: #3b1d3d; --on-accent: #2c1230;
+        }
+        [data-theme="ocean"] {
+            --ink: #0a2c44; --paper: #eefaff; --sun: #9be7ff; --coral: #4fc3f7; --mint: #5ce1e6;
+            --bg1: #4fc3f7; --bg2: #9be7ff; --bg3: #5ce1e6; --shadow: #0a2c44; --on-accent: #062132;
+        }
+
+        html.booting, html.booting * { transition: none !important; }
+        html { transition: --ink .5s ease, --paper .5s ease, --sun .5s ease, --coral .5s ease, --mint .5s ease, --bg1 .6s ease, --bg2 .6s ease, --bg3 .6s ease, --shadow .5s ease; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0; min-height: 100dvh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            color: var(--ink);
+            background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+            background-size: 200% 200%; animation: bgShift 20s ease infinite;
+            transition: background .6s ease; overflow-x: hidden;
+        }
+        @keyframes bgShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+        .screen { display: none; }
+        .screen.active { display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
+        .screen.enter { animation: screenIn .34s cubic-bezier(.2,.9,.3,1) both; }
+        .screen.leaving { animation: screenOut .2s ease forwards; }
+        @keyframes screenIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        @keyframes screenOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
+
+        .card {
+            width: 100%; max-width: 430px; padding: 30px 26px;
+            background: var(--paper); border: 4px solid var(--ink); border-radius: 28px;
+            box-shadow: 10px 10px 0 var(--shadow); text-align: center;
+            transition: background .5s, border-color .5s, box-shadow .5s, color .5s;
+        }
+        .card.pulse { animation: themePulse .5s ease; }
+        @keyframes themePulse { 0% { transform: scale(1); } 35% { transform: scale(.975) rotate(-.5deg); } 100% { transform: scale(1); } }
+        .setup-card { max-width: 500px; }
+
+        .avatar {
+            width: 110px; height: 110px; margin: 0 auto 16px;
+            display: grid; place-items: center; font-size: 60px; line-height: 1;
+            background: linear-gradient(135deg, #ffd23f, #ff6b6b);
+            border: 4px solid var(--ink); border-radius: 50%;
+            transition: background .45s ease, border-color .5s, transform .2s; user-select: none;
+        }
+        .avatar.small { width: 68px; height: 68px; font-size: 36px; border-width: 3px; margin: 0; }
+        @keyframes pop { 0% { transform: scale(.88); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
+        .pop { animation: pop .42s cubic-bezier(.2, 1.4, .4, 1); }
+
+        h1 { margin: 0 0 6px; font-size: 2rem; }
+        h2 { margin: 0 0 18px; font-size: 1.5rem; }
+        h3 { margin: 0 0 10px; font-size: 1.05rem; }
+        p { line-height: 1.5; }
+
+        .topbar { display: flex; justify-content: flex-end; gap: 8px; margin: -8px -6px 4px; }
+        .icon-btn {
+            width: 42px; height: 42px; display: grid; place-items: center; font-size: 20px;
+            background: var(--sun); color: var(--on-accent); border: 3px solid var(--ink);
+            border-radius: 12px; box-shadow: 3px 3px 0 var(--shadow); cursor: pointer;
+            transition: transform .15s, box-shadow .15s, background .4s, border-color .4s;
+        }
+        .icon-btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--shadow); }
+        .icon-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow); }
+
+        button { font-family: inherit; }
+        .btn {
+            font: inherit; font-weight: bold; padding: 14px 28px; color: var(--on-accent);
+            background: var(--sun); border: 4px solid var(--ink); border-radius: 16px;
+            box-shadow: 5px 5px 0 var(--shadow); cursor: pointer;
+            transition: transform .15s, box-shadow .15s, background .4s, border-color .4s;
+        }
+        .btn:hover  { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--shadow); }
+        .btn:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--shadow); }
+        .btn:focus-visible { outline: 4px solid var(--coral); outline-offset: 4px; }
+        .btn.small { padding: 10px 20px; font-size: .95rem; }
+        .btn.ghost { background: transparent; box-shadow: none; margin-top: 12px; }
+
+        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0 24px; }
+        .action-btn {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 14px 8px; font: inherit; font-weight: bold; font-size: .95rem;
+            color: var(--on-accent); background: var(--mint);
+            border: 4px solid var(--ink); border-radius: 18px; box-shadow: 5px 5px 0 var(--shadow);
+            cursor: pointer; transition: transform .15s, box-shadow .15s, background .45s, border-color .45s;
+        }
+        .action-btn .ic { font-size: 26px; line-height: 1; }
+        .action-btn:nth-child(1) { background: var(--mint); }
+        .action-btn:nth-child(2) { background: var(--sun); }
+        .action-btn:nth-child(3) { background: var(--coral); }
+        .action-btn:nth-child(4) { background: var(--mint); }
+        .action-btn:hover  { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--shadow); }
+        .action-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow); }
+
+        #hello { min-height: 1.5em; margin-top: 20px; font-size: 1.1rem; font-weight: bold; }
+
+        .setup-preview {
+            display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+            margin-bottom: 20px; border: 3px dashed var(--ink); border-radius: 20px; text-align: left;
+        }
+        .setup-preview-text { min-width: 0; }
+        .pv-name { font-weight: 900; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .field { margin-bottom: 18px; text-align: left; }
+        .field > label {
+            display: block; font-weight: 800; font-size: .82rem; letter-spacing: .04em;
+            text-transform: uppercase; opacity: .75; margin-bottom: 8px;
+        }
+        input[type="text"], textarea {
+            width: 100%; font: inherit; padding: 10px 14px; color: inherit; background: transparent;
+            border: 3px solid var(--ink); border-radius: 14px; resize: vertical;
+            transition: border-color .3s, box-shadow .2s;
+        }
+        input[type="text"]::placeholder, textarea::placeholder { color: currentColor; opacity: .35; }
+        input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255, 107, 107, .25); }
+        input.invalid { border-color: var(--coral) !important; box-shadow: 0 0 0 3px rgba(255,107,107,.3) !important; animation: shake 0.3s ease; }
+        @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        .emoji-grid, .bg-grid, .theme-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .emoji-btn {
+            width: 46px; height: 46px; display: grid; place-items: center; font-size: 23px; padding: 0;
+            background: transparent; border: 3px solid var(--ink); border-radius: 14px; cursor: pointer;
+            transition: transform .18s cubic-bezier(.2,1.4,.4,1), background .25s, border-color .25s;
+        }
+        .emoji-btn:hover { transform: translateY(-3px) scale(1.08); }
+        .emoji-btn.sel { background: var(--sun); border-color: var(--coral); transform: scale(1.08); box-shadow: 0 0 0 3px var(--coral) inset; }
+
+        .bg-btn {
+            width: 46px; height: 46px; padding: 0; border: 3px solid var(--ink); border-radius: 50%;
+            cursor: pointer; transition: transform .18s cubic-bezier(.2,1.4,.4,1), border-color .25s, box-shadow .25s;
+        }
+        .bg-btn:hover { transform: translateY(-3px) scale(1.08); }
+        .bg-btn.sel { border-color: var(--coral); transform: scale(1.12); box-shadow: 0 0 0 3px var(--coral) inset; }
+
+        .theme-btn {
+            display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px;
+            font: inherit; font-size: .82rem; font-weight: 800; color: inherit;
+            background: transparent; border: 3px solid var(--ink); border-radius: 999px; cursor: pointer;
+            transition: transform .18s, background .25s, border-color .25s;
+        }
+        .theme-btn .sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); transition: transform .3s; }
+        .theme-btn:hover { transform: translateY(-2px); }
+        .theme-btn.sel { background: var(--sun); border-color: var(--coral); }
+        .theme-btn.sel .sw { transform: rotate(180deg) scale(1.1); }
+
+        .modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; pointer-events: none; }
+        .modal .backdrop {
+            position: absolute; inset: 0; background: rgba(8, 6, 24, .55);
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            opacity: 0; transition: opacity .32s ease;
+        }
+        .modal .sheet {
+            position: relative; width: 100%; max-width: 540px; max-height: 88dvh; overflow-y: auto;
+            padding: 26px 22px; text-align: center; background: var(--paper);
+            border: 4px solid var(--ink); border-radius: 26px; box-shadow: 10px 10px 0 var(--shadow);
+            opacity: 0; transform: scale(.84) translateY(26px);
+            transition: transform .38s cubic-bezier(.18, 1.3, .42, 1), opacity .26s ease, background .5s, border-color .5s, box-shadow .5s;
+            overscroll-behavior: contain;
+        }
+        .modal.open { pointer-events: auto; }
+        .modal.open .backdrop { opacity: 1; }
+        .modal.open .sheet { opacity: 1; transform: scale(1) translateY(0); }
+        .modal .sheet.wide { max-width: 720px; }
+
+        .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+        .x-btn {
+            position: absolute; top: 14px; right: 14px; width: 40px; height: 40px;
+            display: grid; place-items: center; font-size: 17px; font-weight: 900;
+            color: var(--on-accent); background: var(--coral); border: 3px solid var(--ink);
+            border-radius: 12px; box-shadow: 3px 3px 0 var(--shadow); cursor: pointer;
+            transition: transform .15s, box-shadow .15s; z-index: 2;
+        }
+        .x-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
+        .x-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+        .big-btn {
+            display: block; width: 100%; margin-bottom: 10px; padding: 14px;
+            font: inherit; font-weight: 800; color: var(--on-accent); background: var(--mint);
+            border: 4px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--shadow);
+            cursor: pointer; transition: transform .15s, box-shadow .15s, background .4s;
+        }
+        .big-btn:hover  { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--shadow); }
+        .big-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--shadow); }
+
+        .hint { opacity: .7; font-weight: 700; margin: 0 0 12px; }
+
+        .game-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+        .game-card {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            padding: 14px 6px; font: inherit; font-weight: 800; font-size: .76rem; line-height: 1.15;
+            color: var(--on-accent); background: var(--mint); border: 3px solid var(--ink);
+            border-radius: 16px; box-shadow: 4px 4px 0 var(--shadow); cursor: pointer;
+            transition: transform .15s, box-shadow .15s, background .3s;
+        }
+        .game-card .gi { font-size: 26px; line-height: 1; }
+        .game-card:hover  { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); }
+        .game-card:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow); }
+
+        .rules-text {
+            text-align: left; line-height: 1.6; padding: 14px 16px;
+            border: 3px solid var(--ink); border-radius: 16px; margin-bottom: 16px;
+            font-size: .95rem; font-weight: 500;
+        }
+
+        .view-in { animation: viewIn .3s cubic-bezier(.2,.9,.3,1) both; }
+        @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+        .g-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .g-score { font-weight: 900; font-size: 1rem; }
+        .g-sub { font-weight: 800; font-size: .85rem; opacity: .7; }
+
+        .g-canvas {
+            display: block; width: 100%; height: auto; margin: 0 auto;
+            border: 4px solid var(--ink); border-radius: 14px; background: #fff;
+            touch-action: none; max-width: 100%;
+        }
+
+        .dpad {
+            display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px);
+            gap: 8px; justify-content: center; margin-top: 12px;
+        }
+        .dpad button {
+            width: 52px; height: 52px; font-size: 20px; font-weight: 900;
+            color: var(--on-accent); background: var(--sun); border: 3px solid var(--ink);
+            border-radius: 12px; box-shadow: 3px 3px 0 var(--shadow); cursor: pointer;
+        }
+        .dpad button:active { transform: translate(2px, 2px); box-shadow: none; }
+        .dpad .sp { visibility: hidden; }
+
+        .ms-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .ms-grid { display: grid; gap: 3px; }
+        .ms-cell {
+            width: 34px; height: 34px; display: grid; place-items: center;
+            font-weight: 900; font-size: .92rem; color: var(--on-accent);
+            background: var(--mint); border: 2px solid var(--ink); border-radius: 6px;
+            cursor: pointer; user-select: none; padding: 0; transition: background .15s, transform .1s;
+        }
+        .ms-cell:active { transform: scale(.94); }
+        .ms-cell.open { background: var(--paper); cursor: default; color: var(--ink); }
+        .ms-cell.flag { background: var(--sun); }
+        .ms-cell.mine { background: var(--coral); }
+        .ms-cell.anim-open { animation: cellOpen .2s ease both; }
+
+        .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 340px; margin: 0 auto; }
+        .mem-card {
+            aspect-ratio: 1; display: grid; place-items: center; font-size: 28px; padding: 0;
+            background: var(--mint); border: 3px solid var(--ink); border-radius: 12px; cursor: pointer;
+            transition: transform .25s, background .25s, opacity .3s;
+        }
+        .mem-card.flipped { background: var(--sun); transform: rotateY(180deg); }
+        .mem-card.done { background: var(--paper); opacity: .45; cursor: default; transform: scale(.94); }
+
+        .g2048 {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 340px; margin: 0 auto;
+            background: rgba(125,125,125,.16); padding: 8px; border-radius: 14px; border: 3px solid var(--ink);
+            touch-action: none;
+        }
+        .g2048-cell {
+            aspect-ratio: 1; display: grid; place-items: center; font-weight: 900; font-size: 1.3rem;
+            border-radius: 10px; background: rgba(125,125,125,.10); transition: background .15s, transform .15s;
+            color: #1d1b4d;
+        }
+        .g2048-cell.tile { animation: tileIn .18s cubic-bezier(.2,1.4,.4,1); }
+        @keyframes tileIn { from { transform: scale(.4); } to { transform: scale(1); } }
+
+        .fifteen-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+            max-width: 340px; margin: 0 auto; touch-action: manipulation;
+        }
+        .fifteen-cell {
+            aspect-ratio: 1; display: grid; place-items: center;
+            font-weight: 900; font-size: 1.35rem; padding: 0;
+            background: var(--mint); color: var(--on-accent);
+            border: 3px solid var(--ink); border-radius: 10px;
+            cursor: pointer; user-select: none;
+            background-size: cover; background-position: center;
+            transition: background .15s, color .15s, transform .12s, border-color .15s;
+        }
+        .fifteen-cell.empty { background: transparent !important; background-image: none !important; border-color: transparent; cursor: default; }
+        .fifteen-cell.moved { animation: tileNudge .18s ease; }
+        .fifteen-cell.solved { border-color: var(--coral); }
+        @keyframes tileNudge { 0% { transform: scale(1); } 45% { transform: scale(.9); } 100% { transform: scale(1); } }
+
+        .puzzle-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+            max-width: 340px; margin: 0 auto; width: min(100%, 340px);
+        }
+        .puzzle-tile {
+            aspect-ratio: 1; padding: 0; cursor: pointer;
+            background-size: 300% 300%; background-repeat: no-repeat;
+            border: 2px solid var(--ink); border-radius: 6px;
+            transition: transform .15s, border-color .15s;
+        }
+        .puzzle-tile.sel { transform: scale(1.05); border-color: var(--coral); z-index: 1; }
+        .puzzle-tile.solved { border-color: var(--coral); box-shadow: 0 0 0 2px var(--sun) inset; }
+        .puzzle-tile.swapping { animation: puzzleSwap .38s ease; }
+        @keyframes puzzleSwap {
+            0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+            50% { transform: scale(.7) rotate(12deg); opacity: .35; }
+        }
+
+        /* Wordle */
+        .wordle-grid {
+            display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px;
+            max-width: 280px; margin: 0 auto 14px;
+        }
+        .wordle-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .wordle-cell {
+            aspect-ratio: 1; display: grid; place-items: center;
+            font-weight: 900; font-size: 1.3rem; text-transform: uppercase;
+            background: var(--paper); color: var(--ink);
+            border: 2px solid var(--ink); border-radius: 8px;
+        }
+        .wordle-cell.green { background: var(--mint); border-color: var(--mint); }
+        .wordle-cell.yellow { background: var(--sun); border-color: var(--sun); }
+        .wordle-cell.gray { background: rgba(125,125,125,.3); border-color: rgba(125,125,125,.3); opacity: .6; }
+        .wordle-keyboard { display: flex; flex-direction: column; gap: 4px; align-items: center; max-width: 420px; margin: 0 auto; }
+        .wordle-krow { display: flex; gap: 4px; justify-content: center; }
+        .wordle-key {
+            min-width: 28px; height: 38px; padding: 0 6px; font-weight: 900; font-size: .82rem;
+            background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; cursor: pointer;
+            transition: background .15s;
+        }
+        .wordle-key.special { min-width: 54px; font-size: .72rem; background: var(--sun); }
+        .wordle-key.green { background: var(--mint); }
+        .wordle-key.yellow { background: var(--sun); }
+        .wordle-key.gray { background: rgba(125,125,125,.3); opacity: .6; }
+
+        /* Рисование */
+        .draw-toolbar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+            gap: 6px; margin-bottom: 10px; padding: 8px;
+            border: 3px solid var(--ink); border-radius: 12px;
+            background: rgba(125,125,125,.06);
+        }
+        .paint-tool {
+            width: 38px; height: 38px; display: grid; place-items: center;
+            font-size: 18px; padding: 0; cursor: pointer;
+            background: var(--paper); color: var(--on-accent);
+            border: 2px solid var(--ink); border-radius: 8px;
+            transition: background .15s, transform .15s;
+        }
+        .paint-tool.sel { background: var(--sun); transform: scale(1.05); }
+        .paint-tool:hover { transform: translateY(-2px); }
+        .paint-colors { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+        .paint-color { width: 24px; height: 24px; border: 2px solid var(--ink); border-radius: 50%; cursor: pointer; padding: 0; }
+        .paint-color.sel { transform: scale(1.2); box-shadow: 0 0 0 2px var(--coral); }
+        .paint-size { width: 90px; accent-color: var(--coral); cursor: pointer; }
+
+        .paint-canvas {
+            display: block; width: 100%; height: auto;
+            border: 4px solid var(--ink); border-radius: 14px;
+            background: #fff; touch-action: none; cursor: crosshair;
+            max-width: 100%;
+        }
+
+        .erase-stage {
+            position: relative; width: 100%; max-width: 600px;
+            margin: 12px auto; aspect-ratio: 3 / 2;
+            border: 4px solid var(--ink); border-radius: 16px;
+            overflow: hidden; touch-action: none; background: #fff;
+        }
+        .erase-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+        #eraseFg { cursor: crosshair; }
+
+        .theme-prompt {
+            font-size: 1.2rem; font-weight: 900; margin: 8px 0 12px;
+            padding: 10px 20px; background: var(--sun);
+            border: 3px solid var(--ink); border-radius: 14px; display: inline-block;
+        }
+
+        .ws-tubes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
+        .ws-tube {
+            width: 50px; height: 190px; display: flex; flex-direction: column-reverse; gap: 2px;
+            padding: 4px; border: 3px solid var(--ink); border-radius: 0 0 16px 16px;
+            background: rgba(125,125,125,.10); cursor: pointer; transition: transform .2s, border-color .2s;
+        }
+        .ws-tube.sel { transform: translateY(-12px); border-color: var(--coral); }
+        .ws-tube.pour { animation: tubePour .3s ease; }
+        .ws-unit { height: 42px; border-radius: 6px; border: 2px solid rgba(0,0,0,.15); }
+
+        .bb-wrap { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+        .bb-grid {
+            display: grid; grid-template-columns: repeat(8, 1fr);
+            width: min(100%, 368px); aspect-ratio: 1;
+            border: 3px solid var(--ink); border-radius: 12px; overflow: hidden;
+            background: rgba(125,125,125,.12); touch-action: none;
+        }
+        .bb-cell { box-shadow: inset 0 0 0 1px rgba(0,0,0,.10); transition: background .12s; }
+        .bb-cell.filled { border-radius: 6px; }
+        .bb-cell.clearing { background: #fff !important; border-radius: 6px; }
+        .bb-tray { display: flex; gap: 18px; justify-content: center; min-height: 96px; align-items: center; }
+        .bb-piece { display: grid; gap: 2px; cursor: grab; touch-action: none; }
+        .bb-piece.used { opacity: 0; pointer-events: none; }
+        .bb-pcell { width: 19px; height: 19px; border-radius: 4px; }
+        .bb-pcell.void { visibility: hidden; }
+        .bb-ghost { position: fixed; z-index: 300; pointer-events: none; display: grid; gap: 2px; }
+        .bb-ghost .bb-pcell { opacity: .85; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+
+        .react-box {
+            height: 230px; display: grid; place-items: center; text-align: center; padding: 16px;
+            border: 4px solid var(--ink); border-radius: 18px; font-weight: 900; font-size: 1.15rem;
+            cursor: pointer; user-select: none; transition: background .18s, color .18s;
+            background: var(--mint); color: var(--on-accent);
+        }
+        .react-box.wait { background: var(--coral); color: #fff; }
+        .react-box.go   { background: var(--sun); color: var(--on-accent); }
+
+        .onet-grid { display: grid; gap: 4px; justify-content: center; margin: 0 auto; width: max-content; }
+        .onet-cell {
+            width: 44px; height: 44px; display: grid; place-items: center; font-size: 22px; padding: 0;
+            background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; cursor: pointer;
+            transition: transform .15s, background .2s, opacity .25s;
+        }
+        .onet-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+        .onet-cell.sel { background: var(--sun); border-color: var(--coral); transform: scale(1.1); }
+        .onet-cell.removing { animation: fadeOutScale .22s ease forwards; pointer-events: none; }
+
+        .hm-word { font-size: 1.5rem; letter-spacing: .3em; font-weight: 900; margin: 14px 0; word-break: break-word; }
+        .hm-keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 480px; margin: 0 auto; }
+        .hm-key {
+            width: 34px; height: 34px; font-weight: 900; font-size: .88rem; padding: 0;
+            color: var(--on-accent); background: var(--sun); border: 2px solid var(--ink);
+            border-radius: 8px; cursor: pointer;
+        }
+        .hm-key:disabled { opacity: .3; cursor: default; }
+        .hm-key.good { background: var(--mint); }
+        .hm-key.bad { background: var(--coral); }
+        svg .p { transition: opacity .3s ease; }
+
+        .simon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 320px; margin: 14px auto; }
+        .simon-grid.shake { animation: shakeX .4s ease; }
+
+        .stats-block {
+            text-align: left; padding: 14px 16px; margin-bottom: 14px;
+            border: 3px solid var(--ink); border-radius: 18px;
+        }
+        .stat-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: .92rem; font-weight: 700; }
+        .stat-row + .stat-row { border-top: 1px dashed rgba(125,125,125,.35); }
+        .stat-row em { opacity: .55; font-style: normal; font-weight: 600; }
+
+        .toast {
+            position: fixed; left: 50%; bottom: 26px; z-index: 200; padding: 12px 22px;
+            font-weight: 800; color: var(--on-accent); background: var(--sun);
+            border: 4px solid var(--ink); border-radius: 999px; box-shadow: 5px 5px 0 var(--shadow);
+            transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+            transition: transform .35s cubic-bezier(.2,1.4,.4,1), opacity .3s;
+        }
+        .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+        @keyframes shakeX { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+        @keyframes cellOpen { from { transform: scale(.55); opacity: .15; } to { transform: scale(1); opacity: 1; } }
+        @keyframes tubePour { 0% { transform: translateY(0); } 40% { transform: translateY(-8px); } 70% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+        @keyframes fadeOutScale { to { transform: scale(.2); opacity: 0; } }
+
+        @media (max-width: 460px) {
+            h1 { font-size: 1.6rem; }
+            .card { padding: 24px 18px; border-radius: 22px; }
+            .avatar { width: 92px; height: 92px; font-size: 48px; }
+            .emoji-btn, .bg-btn { width: 40px; height: 40px; font-size: 20px; }
+            .game-grid { grid-template-columns: repeat(2, 1fr); }
+            .ms-cell { width: 30px; height: 30px; font-size: .82rem; }
+            .onet-cell { width: 38px; height: 38px; font-size: 19px; }
+            .fifteen-cell { font-size: 1.15rem; }
+            .paint-tool { width: 34px; height: 34px; font-size: 16px; }
+            .paint-color { width: 22px; height: 22px; }
+            .wordle-cell { font-size: 1.05rem; }
+            .wordle-key { min-width: 24px; height: 34px; font-size: .72rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+<section class="screen" id="screen-setup">
+    <div class="card setup-card">
+        <h1 id="setupTitle">Создай свой профиль</h1>
+        <div class="setup-preview">
+            <div class="avatar small" id="setupAvatar">🦉</div>
+            <div class="setup-preview-text">
+                <div class="pv-name" id="setupName">Сова</div>
+            </div>
+        </div>
+        <div class="field"><label>Аватарка</label><div class="emoji-grid" id="emojiGrid"></div></div>
+        <div class="field"><label>Фон аватарки</label><div class="bg-grid" id="bgGrid"></div></div>
+        <div class="field"><label for="inpName">Имя профиля</label>
+            <input type="text" id="inpName" maxlength="24" placeholder="Например, Сова" autocomplete="off"></div>
+        <div class="field"><label>Тема оформления</label><div class="theme-grid" id="themeGrid"></div></div>
+        <button class="btn" id="setupSave">Готово!</button>
+        <button class="btn ghost" id="setupCancel" hidden>Отмена</button>
+    </div>
+</section>
+
+<section class="screen" id="screen-main">
+    <main class="card">
+        <div class="topbar">
+            <button class="icon-btn" id="btnStats" title="Статистика" aria-label="Статистика">📊</button>
+            <button class="icon-btn" id="btnSettings" title="Настройки" aria-label="Настройки">⚙️</button>
+        </div>
+        <div class="avatar" id="avatar">🦉</div>
+        <h1 id="profName">Привет, Сова!</h1>
+        <div class="actions">
+            <button class="action-btn" data-panel="games"><span class="ic">👻</span>Игры</button>
+            <button class="action-btn" data-panel="draw"><span class="ic">👀</span>Рисование</button>
+            <button class="action-btn" data-panel="space"><span class="ic">😎</span>Космос</button>
+            <button class="action-btn" data-panel="cats"><span class="ic">🐱</span>Котики</button>
+        </div>
+        <button class="btn" id="btn">Нажми меня</button>
+        <p id="hello"></p>
+    </main>
+</section>
+
+<div class="modal" id="m-games">
+    <div class="backdrop" data-close></div>
+    <div class="sheet wide no-scrollbar">
+        <button class="x-btn" data-close aria-label="Закрыть">✕</button>
+        <h2 id="gamesTitle">👻 Игры</h2>
+        <div id="gv-menu"><div class="game-grid" id="gameGrid"></div></div>
+        <div id="gv-rules" hidden>
+            <h3 id="rulesTitle">Игра</h3>
+            <div class="rules-text" id="rulesText"></div>
+            <button class="btn" id="rulesPlay">Играть ▶</button>
+        </div>
+        <div id="gv-play" hidden><div id="gameHost"></div></div>
+    </div>
+</div>
+
+<div class="modal" id="m-draw">
+    <div class="backdrop" data-close></div>
+    <div class="sheet wide no-scrollbar">
+        <button class="x-btn" data-close aria-label="Закрыть">✕</button>
+        <h2 id="drawTitle">👀 Рисование</h2>
+
+        <div id="drawMenu">
+            <div class="game-grid">
+                <button class="game-card" data-draw-mode="paint"><span class="gi">🎨</span><span>Обычное</span></button>
+                <button class="game-card" data-draw-mode="theme"><span class="gi">✏️</span><span>Нарисуй предмет</span></button>
+                <button class="game-card" data-draw-mode="erase"><span class="gi">🧽</span><span>Сотри лишнее</span></button>
+            </div>
+        </div>
+
+        <div id="drawPaint" hidden>
+            <div class="draw-toolbar" id="paintToolbar"></div>
+            <canvas id="paintCanvas" width="640" height="400" class="paint-canvas"></canvas>
+        </div>
+
+        <div id="drawThemeView" hidden>
+            <div class="theme-prompt" id="themePrompt">...</div>
+            <div class="draw-toolbar" id="themeToolbar"></div>
+            <canvas id="themeCanvas" width="600" height="360" class="paint-canvas"></canvas>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
+                <button class="btn small" id="themeDone">Готово ✓</button>
+                <button class="btn small" id="themeSkip">Другая тема</button>
+            </div>
+        </div>
+
+        <div id="drawEraseView" hidden>
+            <div id="eraseInfo" class="g-score" style="margin-bottom:8px;">Сотри все лишние фигуры 🧽</div>
+            <div class="erase-stage">
+                <canvas id="eraseBg" width="600" height="400"></canvas>
+                <canvas id="eraseFg" width="600" height="400"></canvas>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
+                <button class="btn small" id="eraseReset">Заново</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="m-space">
+    <div class="backdrop" data-close></div>
+    <div class="sheet">
+        <button class="x-btn" data-close aria-label="Закрыть">✕</button>
+        <h2>😎 Космос</h2>
+        <div class="space-scene" id="spaceScene" style="position:relative;height:380px;border:4px solid var(--ink);border-radius:20px;overflow:hidden;background:radial-gradient(circle at 28% 22%, #2b1a5e 0%, #0b0920 55%, #05040f 100%);">
+            <div style="position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:radial-gradient(circle at 32% 28%, #ffd23f 0%, #ff9f45 45%, #ff6b6b 100%);box-shadow:0 0 46px rgba(255,140,90,.65), inset -12px -10px 26px rgba(0,0,0,.35);animation:planetFloat 6s ease-in-out infinite;"></div>
+        </div>
+        <style>
+            @keyframes twinkle { 0%,100% { opacity:.15; transform:scale(.6);} 50% { opacity:1; transform:scale(1.25);} }
+            @keyframes planetFloat { 0%,100% { transform:translateY(0) scale(1);} 50% { transform:translateY(-10px) scale(1.03);} }
+            @keyframes spin { to { transform: rotate(360deg); } }
+            @keyframes shoot { 0% { left:-25%; top:12%; opacity:0; } 8% { opacity:1; } 38% { left:105%; top:62%; opacity:0; } 100% { left:105%; top:62%; opacity:0; } }
+            .space-star { position:absolute; border-radius:50%; background:#fff; box-shadow:0 0 6px rgba(255,255,255,.8); animation: twinkle 3s ease-in-out infinite; }
+            .space-orbit { position:absolute; left:50%; top:50%; border:1px dashed rgba(255,255,255,.16); border-radius:50%; animation: spin linear infinite; }
+            .space-moon { position:absolute; top:-8px; left:50%; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:#9be7ff; box-shadow:0 0 14px #9be7ff; }
+            .space-shoot { position:absolute; top:18%; left:-20%; width:130px; height:2px; background:linear-gradient(90deg, rgba(255,255,255,0), #fff); filter: drop-shadow(0 0 6px #fff); transform: rotate(18deg); animation: shoot 6s ease-in infinite; animation-delay:1.5s; }
+        </style>
+    </div>
+</div>
+
+<div class="modal" id="m-cats">
+    <div class="backdrop" data-close></div>
+    <div class="sheet">
+        <button class="x-btn" data-close aria-label="Закрыть">✕</button>
+        <h2>🐱 Котики</h2>
+        <img id="catImg" alt="Тут скоро будут котики" style="display:block;width:100%;height:auto;border:4px solid var(--ink);border-radius:20px;">
+    </div>
+</div>
+
+<div class="modal" id="m-stats">
+    <div class="backdrop" data-close></div>
+    <div class="sheet">
+        <button class="x-btn" data-close aria-label="Закрыть">✕</button>
+        <h2>📊 Статистика</h2>
+        <div id="statsBody"></div>
+        <button class="btn" id="shareStats">Поделиться 📤</button>
+    </div>
+</div>
+
+<script>
+/* =====================================================================
+   ХРАНИЛИЩЕ И КОНСТАНТЫ
+   ===================================================================== */
+const STORE_KEY = 'owl-profile-v2';
+
+const EMOJIS = ['🦉','🐱','🐶','🦊','🐼','🐨','🦄','🐸','🐵','🐧','🦁','🐢','🐰','👻','🚀','⭐','🍀','🐙'];
+
+const AVATAR_BGS = [
+    'linear-gradient(135deg,#ffd23f,#ff6b6b)',
+    'linear-gradient(135deg,#3ddbb0,#4fc3f7)',
+    'linear-gradient(135deg,#c08bff,#ff7ab8)',
+    'linear-gradient(135deg,#ffb26b,#ff6b6b)',
+    'linear-gradient(135deg,#5ce1e6,#3ddbb0)',
+    'linear-gradient(135deg,#1d1b4d,#4d4a9e)',
+    'linear-gradient(135deg,#ffd23f,#3ddbb0)',
+    'linear-gradient(135deg,#f7a1c4,#c08bff)',
+    'linear-gradient(135deg,#4fc3f7,#c08bff)',
+    'linear-gradient(135deg,#ff6b6b,#c08bff)'
+];
+
+const THEMES = [
+    { id: 'sunny',  name: 'Солнышко', colors: ['#ff6b6b','#ffd23f','#3ddbb0'] },
+    { id: 'night',  name: 'Ночь',     colors: ['#3a1f5e','#0f0e22','#35e0c0'] },
+    { id: 'forest', name: 'Лес',      colors: ['#2fa66a','#b8e986','#7ce0b8'] },
+    { id: 'sunset', name: 'Закат',    colors: ['#ff7ab8','#ffb26b','#c08bff'] },
+    { id: 'ocean',  name: 'Океан',    colors: ['#4fc3f7','#9be7ff','#5ce1e6'] }
+];
+
+const DEFAULT_PROFILE = { emoji: '🦉', bg: 0, name: 'Сова', theme: 'sunny' };
+
+let profile = null;
+let stats = emptyStats();
+let draft = null;
+
+function emptyStats() {
+    return {
+        bot: { easy:{w:0,l:0,d:0}, medium:{w:0,l:0,d:0}, hard:{w:0,l:0,d:0} },
+        pvp: { x:0, o:0, d:0 },
+        hi:  { snake:0, breakout:0, g2048:0, tetris:0, block:0, doodle:0,
+               memory:0, react:0, simon:0, flappy:0, fifteen:0, dino:0, puzzle:0 },
+        pong: { botWins:0, botLosses:0, p1:0, p2:0 }
+    };
+}
+
+function mergeStats(raw) {
+    const base = emptyStats();
+    if (!raw) return base;
+    if (raw.bot) ['easy','medium','hard'].forEach(l => { if (raw.bot[l]) base.bot[l] = Object.assign(base.bot[l], raw.bot[l]); });
+    if (raw.pvp) base.pvp = Object.assign(base.pvp, raw.pvp);
+    if (raw.hi)  base.hi  = Object.assign(base.hi, raw.hi);
+    if (raw.pong) base.pong = Object.assign(base.pong, raw.pong);
+    return base;
+}
+
+function loadAll() {
+    try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !data.profile) return false;
+        profile = Object.assign({}, DEFAULT_PROFILE, data.profile);
+        stats = mergeStats(data.stats);
+        return true;
+    } catch (e) { return false; }
+}
+
+function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ profile, stats })); } catch (e) {}
+}
+
+/* =====================================================================
+   УТИЛИТЫ
+   ===================================================================== */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+function el(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+}
+
+function popEl(e) {
+    if (!e) return;
+    e.classList.remove('pop');
+    void e.offsetWidth;
+    e.classList.add('pop');
+}
+
+let __screenToken = 0;
+function showScreen(name) {
+    const target = document.getElementById('screen-' + name);
+    if (!target) return;
+    const cur = document.querySelector('.screen.active');
+    if (cur === target && target.classList.contains('active')) return;
+    const token = ++__screenToken;
+    const activate = () => {
+        if (token !== __screenToken) return;
+        $$('.screen').forEach(s => { if (s !== target) s.classList.remove('active', 'leaving', 'enter'); });
+        target.classList.add('active');
+        target.classList.remove('enter');
+        void target.offsetWidth;
+        target.classList.add('enter');
+        window.scrollTo(0, 0);
+    };
+    if (cur && cur !== target) {
+        cur.classList.remove('enter');
+        cur.classList.add('leaving');
+        setTimeout(activate, 180);
+    } else activate();
+}
+
+function applyTheme(id, animate) {
+    document.documentElement.dataset.theme = id || 'sunny';
+    if (animate) {
+        $$('.card').forEach(card => {
+            card.classList.remove('pulse');
+            void card.offsetWidth;
+            card.classList.add('pulse');
+        });
+    }
+}
+
+function toast(msg) {
+    let t = document.querySelector('.toast');
+    if (!t) { t = el('div','toast'); document.body.appendChild(t); }
+    t.textContent = msg;
+    requestAnimationFrame(() => t.classList.add('show'));
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+let AC = null;
+function audio() {
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+    return AC;
+}
+function beep(freq, dur, type, vol) {
+    try {
+        const c = audio(); if (!c) return;
+        if (c.state === 'suspended') c.resume();
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine';
+        o.frequency.value = freq || 440;
+        g.gain.setValueAtTime(vol || 0.07, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + (dur || 0.12));
+        o.connect(g); g.connect(c.destination);
+        o.start(); o.stop(c.currentTime + (dur || 0.12) + 0.02);
+    } catch (e) {}
+}
+
+function rafLoop(fn) {
+    let id = 0, stopped = false, last = 0;
+    const tick = t => {
+        if (stopped) return;
+        if (!last) last = t;
+        const dt = Math.min(60, t - last) || 16.67;
+        last = t;
+        fn(t, dt);
+        id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => { stopped = true; cancelAnimationFrame(id); };
+}
+
+function recordHi(key, value, lowerBetter) {
+    if (!stats.hi) stats.hi = {};
+    const cur = stats.hi[key] || 0;
+    let better = false;
+    if (lowerBetter) better = (cur === 0) || (value > 0 && value < cur);
+    else             better = value > cur;
+    if (better) {
+        stats.hi[key] = value;
+        persist();
+        toast('🏅 Новый рекорд: ' + value);
+    }
+}
+
+function svgUri(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+
+/* =====================================================================
+   ПРОФИЛЬ
+   ===================================================================== */
+function buildSetup() {
+    $('#emojiGrid').innerHTML = EMOJIS
+        .map(e => `<button type="button" class="emoji-btn" data-emoji="${e}" aria-label="Аватар ${e}">${e}</button>`).join('');
+    $('#bgGrid').innerHTML = AVATAR_BGS
+        .map((g, i) => `<button type="button" class="bg-btn" data-bg="${i}" style="background:${g}" aria-label="Фон ${i + 1}"></button>`).join('');
+    $('#themeGrid').innerHTML = THEMES
+        .map(t => `<button type="button" class="theme-btn" data-theme="${t.id}">
+                <span class="sw" style="background:linear-gradient(135deg,${t.colors[0]},${t.colors[1]},${t.colors[2]})"></span>${t.name}
+            </button>`).join('');
+}
+
+function openSetup(fromSettings) {
+    draft = Object.assign({}, profile || DEFAULT_PROFILE);
+    $('#setupTitle').textContent = fromSettings ? 'Настройки профиля' : 'Создай свой профиль';
+    $('#setupCancel').hidden = !fromSettings;
+    $('#setupSave').textContent = fromSettings ? 'Сохранить' : 'Готово!';
+    $('#inpName').value = draft.name;
+    $('#inpName').classList.remove('invalid');
+    syncSetupSelection();
+    applyTheme(draft.theme, false);
+    showScreen('setup');
+}
+
+function syncSetupSelection() {
+    $$('#emojiGrid .emoji-btn').forEach(b => b.classList.toggle('sel', b.dataset.emoji === draft.emoji));
+    $$('#bgGrid .bg-btn').forEach(b => b.classList.toggle('sel', Number(b.dataset.bg) === draft.bg));
+    $$('#themeGrid .theme-btn').forEach(b => b.classList.toggle('sel', b.dataset.theme === draft.theme));
+    const av = $('#setupAvatar');
+    av.textContent = draft.emoji;
+    av.style.background = AVATAR_BGS[draft.bg] || AVATAR_BGS[0];
+    $('#setupName').textContent = draft.name || 'Имя';
+}
+
+function renderMain(animate) {
+    const av = $('#avatar');
+    av.textContent = profile.emoji;
+    av.style.background = AVATAR_BGS[profile.bg] || AVATAR_BGS[0];
+    $('#profName').textContent = 'Привет, ' + profile.name + '!';
+    document.title = profile.name + ' — обо мне';
+    if (animate) popEl(av);
+}
+
+/* =====================================================================
+   МОДАЛЬНЫЕ ОКНА
+   ===================================================================== */
+function openModal(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (id === 'm-space') initSpace();
+    if (id === 'm-stats') renderStats();
+    if (id === 'm-draw') showDrawView('menu');
+}
+
+function closeModal(m) {
+    if (!m) return;
+    if (m.id === 'm-games') {
+        if (!$('#gv-play').hidden) {
+            unmountGame();
+            if (currentGame) showRulesFor(currentGame);
+            else showGameView('menu');
+            return;
+        }
+        if (!$('#gv-rules').hidden) {
+            currentGame = null;
+            showGameView('menu');
+            return;
+        }
+        unmountGame();
+        currentGame = null;
+    }
+    if (m.id === 'm-draw' && drawState.view !== 'menu') {
+        showDrawView('menu');
+        return;
+    }
+    m.classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+/* =====================================================================
+   КАТАЛОГ ИГР
+   ===================================================================== */
+const GAMES = [
+    { id:'ttt', icon:'❌', name:'Крестики-нолики', rules:'Поле 3×3. Игроки ставят ❌ и ⭕. Побеждает тот, кто первым соберёт три своих знака в ряд. Можно играть против бота (3 уровня) или вдвоём.' },
+    { id:'snake', icon:'🐍', name:'Змейка', rules:'Управляй змейкой стрелками, свайпами или кнопками. Съедай яблоки 🍎, чтобы расти. Не врезайся в стены и в себя. Каждое яблоко — +1 очко.' },
+    { id:'mines', icon:'💣', name:'Сапёр', rules:'Поле 9×9, 10 мин. Цифра показывает число мин рядом. Флажок — правой кнопкой или кнопкой «Флажок». Открой все безопасные клетки.' },
+    { id:'breakout', icon:'🧱', name:'Крушитель кирпичей', rules:'Отбивай мяч платформой. 3 жизни. Каждый кирпич — +10 очков. Когда все кирпичи разбиты, они восстанавливаются — игра бесконечная!' },
+    { id:'memory', icon:'🃏', name:'Переворачивание карточек', rules:'Найди все пары одинаковых эмодзи. Чем меньше ходов — тем лучше!' },
+    { id:'simon', icon:'🧠', name:'Игра на запоминание', rules:'Смотри и слушай последовательность цветных кнопок, повтори её в том же порядке. Ошибка — конец игры. Каждая кнопка звучит по-своему.' },
+    { id:'g2048', icon:'🔢', name:'2048', rules:'Сдвигай плитки стрелками или свайпами. Одинаковые сливаются. Собери плитку 2048!' },
+    { id:'fifteen', icon:'🧮', name:'Пятнашки', rules:'Передвигай костяшки на пустую клетку. Расставь числа 1–15 по порядку, пустая клетка — в правом нижнем углу. Можно переключить на картинку!' },
+    { id:'puzzle', icon:'🧩', name:'Пазл', rules:'Выбери картинку и расставь кусочки по местам. Нажми на два кусочка, чтобы поменять их местами. Собери картинку — и победа!' },
+    { id:'water', icon:'💧', name:'Water Sort', rules:'Разлей жидкости по пробиркам так, чтобы в каждой остался только один цвет. Победа — когда каждый цвет собран вместе.' },
+    { id:'block', icon:'🟪', name:'Block Blast', rules:'Перетаскивай фигуры из нижнего меню на поле 8×8. Заполняй строки и столбцы — они взрываются. Игра заканчивается, когда некуда ставить фигуру.' },
+    { id:'react', icon:'⚡', name:'Проверка на реакцию', rules:'Дождись жёлтого экрана и кликни как можно быстрее! Ранний клик — штраф.' },
+    { id:'onet', icon:'🀄', name:'Onet', rules:'Найди две одинаковые плитки и соедини их линией не более чем с двумя поворотами. Путь не должен пересекать плитки.' },
+    { id:'hangman', icon:'🪢', name:'Виселица', rules:'Угадай слово по буквам. 6 попыток — каждая ошибка дорисовывает человечка.' },
+    { id:'word', icon:'🔤', name:'Угадай слово', rules:'Wordle! Введи слово из 5 букв. Зелёная — буква на своём месте, жёлтая — есть в слове, но не там, серая — буквы нет. 6 попыток.' },
+    { id:'doodle', icon:'🦘', name:'Doodle Jump', rules:'Прыгай по платформам всё выше! Управляй ←/→, мышкой или пальцем. Не упади вниз.' },
+    { id:'tetris', icon:'🟦', name:'Тетрис', rules:'Складывай падающие фигуры, чтобы заполнить линию. ←/→ двигать, ↻ повернуть, ↓ ускорить, пробел — сбросить. Новая фигура появляется в том же столбце.' },
+    { id:'flappy', icon:'🐤', name:'Flappy Bird', rules:'Нажимай, чтобы птичка взмахивала крыльями. Пролетай между трубами. Каждая труба — +1 очко.' },
+    { id:'dino', icon:'🦖', name:'Динозаврик', rules:'Беги и перепрыгивай кактусы. «Прыжок» / ↑ / пробел — прыгнуть. Кактусы могут появляться группами. Скорость растёт. Расстояние = очки.' },
+    { id:'pong', icon:'🏓', name:'Пинг-понг', rules:'Игрок 1 — W/S или касания влево. Игрок 2 — стрелки ↑/↓ или касания вправо. Первый, кто наберёт 7 очков, побеждает!' }
+];
+
+let activeGame = null;
+let currentGame = null;
+
+function unmountGame() {
+    if (activeGame && typeof activeGame.cleanup === 'function') {
+        try { activeGame.cleanup(); } catch (e) {}
+    }
+    activeGame = null;
+    const host = $('#gameHost');
+    if (host) host.innerHTML = '';
+    const ghost = document.querySelector('.bb-ghost');
+    if (ghost) ghost.remove();
+}
+
+function mountGame(id) {
+    unmountGame();
+    const host = $('#gameHost');
+    host.innerHTML = '';
+    const spec = GAMES.find(g => g.id === id);
+    if (!spec) return;
+    currentGame = spec;
+    const cleanup = (spec.mount || (() => null))(host);
+    activeGame = { id, cleanup: typeof cleanup === 'function' ? cleanup : null };
+}
+
+function showGameView(name) {
+    const views = { menu: $('#gv-menu'), rules: $('#gv-rules'), play: $('#gv-play') };
+    Object.keys(views).forEach(k => { views[k].hidden = k !== name; });
+    const shown = views[name];
+    if (shown) { shown.classList.remove('view-in'); void shown.offsetWidth; shown.classList.add('view-in'); }
+    if (name === 'menu')       $('#gamesTitle').textContent = '👻 Игры';
+    else if (name === 'rules') $('#gamesTitle').textContent = '📖 Правила';
+    else                       $('#gamesTitle').textContent = currentGame ? currentGame.icon + ' ' + currentGame.name : 'Игра';
+}
+
+function openGames() {
+    renderGameGrid();
+    currentGame = null;
+    showGameView('menu');
+    openModal('m-games');
+}
+
+function renderGameGrid() {
+    const grid = $('#gameGrid');
+    grid.innerHTML = '';
+    GAMES.forEach(g => {
+        const b = el('button', 'game-card', `<span class="gi">${g.icon}</span><span>${g.name}</span>`);
+        b.type = 'button';
+        b.addEventListener('click', () => showRulesFor(g));
+        grid.appendChild(b);
+    });
+}
+
+function showRulesFor(g) {
+    currentGame = g;
+    $('#rulesTitle').textContent = g.icon + ' ' + g.name;
+    $('#rulesText').textContent = g.rules;
+    showGameView('rules');
+}
+
+/* =====================================================================
+   КРЕСТИКИ-НОЛИКИ
+   ===================================================================== */
+const TTT_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function tttCheck(b) {
+    for (const l of TTT_LINES) {
+        const [a,c,d] = l;
+        if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line: l };
+    }
+    return null;
+}
+
+function mountTTT(host) {
+    const S = { board: Array(9).fill(null), mode:'bot', level:'easy', turn:'X',
+                over:false, busy:false, winLine:null, timer:null, session:{x:0,o:0,d:0} };
+    const wrap = el('div'); host.appendChild(wrap);
+
+    function viewMenu() {
+        wrap.innerHTML = '';
+        const b1 = el('button','big-btn','🤖 Против бота');
+        const b2 = el('button','big-btn','👥 Два игрока');
+        b1.type = b2.type = 'button';
+        b1.onclick = () => viewLevel();
+        b2.onclick = () => start('pvp','easy');
+        wrap.append(b1, b2);
+    }
+    function viewLevel() {
+        wrap.innerHTML = '';
+        wrap.appendChild(el('p','hint','Выбери сложность бота'));
+        [['easy','😊 Легко'], ['medium','😐 Средне'], ['hard','😈 Сложно']].forEach(([k,t]) => {
+            const b = el('button','big-btn', t); b.type = 'button';
+            b.onclick = () => start('bot', k);
+            wrap.appendChild(b);
+        });
+    }
+    function start(mode, level) {
+        S.mode = mode; S.level = level;
+        S.board = Array(9).fill(null);
+        S.turn = 'X'; S.over = false; S.busy = false; S.winLine = null;
+        clearTimeout(S.timer);
+        viewBoard();
+    }
+    function viewBoard() {
+        wrap.innerHTML = '';
+        const status = el('div','g-score',''); status.id = 'tttStatus';
+        const score  = el('div','g-sub','');   score.id = 'tttScore';
+        const board = el('div');
+        board.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:14px auto;';
+        for (let i = 0; i < 9; i++) {
+            const c = el('button'); c.type = 'button';
+            c.style.cssText = 'aspect-ratio:1;display:grid;place-items:center;font-size:2.2rem;background:transparent;border:4px solid var(--ink);border-radius:16px;cursor:pointer;color:var(--ink);transition:background .2s,border-color .2s,transform .15s;';
+            c.onclick = () => click(i);
+            board.appendChild(c);
+        }
+        const again = el('button','btn small','Заново'); again.type = 'button';
+        again.onclick = () => start(S.mode, S.level);
+        wrap.append(status, board, score, again);
+        paint();
+    }
+    function paint() {
+        const cells = wrap.querySelectorAll('button[style*="aspect-ratio"]');
+        cells.forEach((c, i) => {
+            const v = S.board[i];
+            const txt = v ? (v === 'X' ? '❌' : '⭕') : '';
+            if (c.textContent !== txt) { c.textContent = txt; if (txt) popEl(c); }
+            c.disabled = !!v || S.over;
+            c.style.background = (S.winLine && S.winLine.includes(i)) ? 'var(--sun)' : 'transparent';
+            c.style.borderColor = (S.winLine && S.winLine.includes(i)) ? 'var(--coral)' : 'var(--ink)';
+        });
+        const st = wrap.querySelector('#tttStatus');
+        if (st) {
+            if (S.over) {
+                if (S.winLine) {
+                    const w = S.board[S.winLine[0]];
+                    st.textContent = S.mode === 'bot' ? (w === 'X' ? '🎉 Ты победил!' : '🤖 Бот победил...') : (w === 'X' ? '🎉 Победил ❌!' : '🎉 Победил ⭕!');
+                } else st.textContent = '🤝 Ничья!';
+            } else if (S.mode === 'bot') st.textContent = S.turn === 'X' ? 'Твой ход (❌)' : 'Бот думает... 🤖';
+            else st.textContent = S.turn === 'X' ? 'Ход ❌' : 'Ход ⭕';
+        }
+        const sc = wrap.querySelector('#tttScore');
+        if (sc) sc.textContent = `❌ ${S.session.x} : ${S.session.o} ⭕ · ничьих ${S.session.d}`;
+    }
+    function record(res) {
+        if (res === 'X') S.session.x++; else if (res === 'O') S.session.o++; else S.session.d++;
+        if (S.mode === 'bot') {
+            const s = stats.bot[S.level];
+            if (res === 'X') s.w++; else if (res === 'O') s.l++; else s.d++;
+        } else {
+            if (res === 'X') stats.pvp.x++; else if (res === 'O') stats.pvp.o++; else stats.pvp.d++;
+        }
+        persist();
+    }
+    function doMove(i) {
+        S.board[i] = S.turn;
+        const w = tttCheck(S.board);
+        if (w) { S.winLine = w.line; S.over = true; record(w.winner); }
+        else if (S.board.every(Boolean)) { S.over = true; record('draw'); }
+        else S.turn = S.turn === 'X' ? 'O' : 'X';
+        paint();
+    }
+    function click(i) {
+        if (S.over || S.busy || S.board[i]) return;
+        if (S.mode === 'bot' && S.turn !== 'X') return;
+        doMove(i);
+        if (!S.over && S.mode === 'bot') {
+            S.busy = true; paint();
+            S.timer = setTimeout(() => {
+                const m = botPick();
+                if (m != null && !S.over) doMove(m);
+                S.busy = false; paint();
+            }, 400);
+        }
+    }
+    function minimax(b, depth, isMax) {
+        const w = tttCheck(b);
+        if (w) return w.winner === 'O' ? 10 - depth : depth - 10;
+        if (b.every(Boolean)) return 0;
+        if (isMax) { let best = -Infinity; for (let i = 0; i < 9; i++) { if (b[i]) continue; b[i] = 'O'; best = Math.max(best, minimax(b, depth + 1, false)); b[i] = null; } return best; }
+        let best = Infinity; for (let i = 0; i < 9; i++) { if (b[i]) continue; b[i] = 'X'; best = Math.min(best, minimax(b, depth + 1, true)); b[i] = null; } return best;
+    }
+    function botPick() {
+        const free = []; for (let i = 0; i < 9; i++) if (!S.board[i]) free.push(i);
+        if (!free.length) return null;
+        const rnd = () => free[Math.floor(Math.random() * free.length)];
+        if (S.level === 'easy') return rnd();
+        if (S.level === 'medium' && Math.random() < 0.45) return rnd();
+        let best = -Infinity, pick = free[0];
+        for (const i of free) {
+            S.board[i] = 'O';
+            const sc = minimax(S.board, 0, false);
+            S.board[i] = null;
+            if (sc > best) { best = sc; pick = i; }
+        }
+        return pick;
+    }
+    viewMenu();
+    return () => clearTimeout(S.timer);
+}
+
+/* =====================================================================
+   ЗМЕЙКА — непрозрачные яблоки, без паузы при поедании
+   ===================================================================== */
+function mountSnake(host) {
+    const N = 20, CELL = 18, SIZE = N * CELL;
+    const c = document.createElement('canvas');
+    c.width = SIZE; c.height = SIZE; c.className = 'g-canvas'; c.style.maxWidth = SIZE + 'px';
+
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','Очки: 0');
+    const bestEl  = el('div','g-sub','Рекорд: ' + (stats.hi.snake || 0));
+    head.append(scoreEl, bestEl);
+
+    const dpad = el('div','dpad');
+    const mkBtn = (txt, dir) => { const b = el('button', null, txt); b.type='button'; b.onclick = () => setDir(dir); return b; };
+    dpad.append(el('span','sp'), mkBtn('↑',[0,-1]), el('span','sp'), mkBtn('←',[-1,0]), mkBtn('↓',[0,1]), mkBtn('→',[1,0]));
+    host.append(head, c, dpad);
+
+    const ctx = c.getContext('2d');
+    let snake, prevSnake, dir, nextDir, food, score, over, tickAcc, tickInt, stop;
+
+    function reset() {
+        snake = [{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+        prevSnake = snake.map(s => ({...s}));
+        dir = {x:1,y:0}; nextDir = {x:1,y:0};
+        score = 0; over = false; tickAcc = 0; tickInt = 150;
+        placeFood();
+        scoreEl.textContent = 'Очки: 0';
+    }
+    function placeFood() {
+        let p;
+        do { p = { x: Math.floor(Math.random()*N), y: Math.floor(Math.random()*N) }; }
+        while (snake.some(s => s.x === p.x && s.y === p.y));
+        food = p;
+    }
+    function setDir(d) {
+        if (!d) return;
+        if (d[0] === -dir.x && d[1] === -dir.y) return;
+        nextDir = { x: d[0], y: d[1] };
+    }
+    function step() {
+        if (over) return;
+        // Сохраняем предыдущие позиции для плавной анимации
+        prevSnake = snake.map(s => ({...s}));
+        dir = nextDir;
+        const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+        if (h.x < 0 || h.x >= N || h.y < 0 || h.y >= N ||
+            snake.some((s, i) => i < snake.length - 1 && s.x === h.x && s.y === h.y)) {
+            over = true;
+            beep(160, 0.3, 'sawtooth', 0.08);
+            recordHi('snake', score, false);
+            bestEl.textContent = 'Рекорд: ' + (stats.hi.snake || 0);
+            return;
+        }
+        snake.unshift(h);
+        if (h.x === food.x && h.y === food.y) {
+            score += 1;
+            scoreEl.textContent = 'Очки: ' + score;
+            beep(720, 0.07, 'square', 0.05);
+            placeFood();
+            // НЕ добавляем в prevSnake — иначе анимация "замирает"
+        } else {
+            snake.pop();
+        }
+        tickInt = Math.max(85, 150 - score * 2);
+    }
+    function loop(t, dt) {
+        if (!over) {
+            tickAcc += dt;
+            let guard = 0;
+            while (tickAcc >= tickInt && guard < 5) {
+                tickAcc -= tickInt;
+                step();
+                guard++;
+                if (over) break;
+            }
+        }
+        draw(over ? 1 : tickAcc / tickInt);
+    }
+    function draw(progress) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, SIZE, SIZE);
+        ctx.fillStyle = 'rgba(125,125,125,.08)';
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
+            if ((x+y) % 2 === 0) ctx.fillRect(x*CELL, y*CELL, CELL, CELL);
+
+        // Непрозрачное яблоко — простая эмодзи без эффектов
+        ctx.font = (CELL + 4) + 'px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🍎', food.x*CELL + CELL/2, food.y*CELL + CELL/2 + 1);
+
+        const p = Math.max(0, Math.min(1, progress));
+        for (let i = 0; i < snake.length; i++) {
+            const s = snake[i];
+            const ps = prevSnake[i] || s;
+            const x = (ps.x + (s.x - ps.x) * p) * CELL;
+            const y = (ps.y + (s.y - ps.y) * p) * CELL;
+            ctx.fillStyle = i === 0 ? '#1d1b4d' : (i % 2 === 0 ? '#3ddbb0' : '#2fbf99');
+            ctx.beginPath();
+            ctx.roundRect(x + 1, y + 1, CELL - 2, CELL - 2, i === 0 ? 6 : 5);
+            ctx.fill();
+            if (i === 0) {
+                ctx.fillStyle = '#fff';
+                const ex = dir.x !== 0 ? (dir.x > 0 ? CELL - 6 : 3) : 4;
+                const ey = dir.y !== 0 ? (dir.y > 0 ? CELL - 6 : 3) : 4;
+                ctx.fillRect(x + ex, y + ey, 3, 3);
+                ctx.fillRect(x + (dir.x !== 0 ? ex : CELL - 7), y + (dir.y !== 0 ? ey : CELL - 7), 3, 3);
+            }
+        }
+
+        if (over) {
+            ctx.fillStyle = 'rgba(0,0,0,.55)';
+            ctx.fillRect(0, SIZE/2 - 40, SIZE, 80);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Игра окончена', SIZE/2, SIZE/2 - 8);
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('Очки: ' + score, SIZE/2, SIZE/2 + 20);
+        }
+    }
+    const keyFn = e => {
+        const k = e.key;
+        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) e.preventDefault();
+        if (k === 'ArrowUp' || k === 'w' || k === 'W') setDir([0,-1]);
+        if (k === 'ArrowDown' || k === 's' || k === 'S') setDir([0,1]);
+        if (k === 'ArrowLeft' || k === 'a' || k === 'A') setDir([-1,0]);
+        if (k === 'ArrowRight' || k === 'd' || k === 'D') setDir([1,0]);
+    };
+    document.addEventListener('keydown', keyFn);
+    let sx = 0, sy = 0;
+    c.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+    c.addEventListener('pointerup', e => {
+        if (over) { reset(); return; }
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+        if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? [1,0] : [-1,0]);
+        else setDir(dy > 0 ? [0,1] : [0,-1]);
+    });
+    reset();
+    stop = rafLoop(loop);
+    return () => { stop(); document.removeEventListener('keydown', keyFn); };
+}
+
+/* =====================================================================
+   САПЁР
+   ===================================================================== */
+function mountMines(host) {
+    const R = 9, C = 9, MINES = 10;
+    let grid, open, flag, started, over, win;
+    const recent = new Set();
+
+    const head = el('div','g-head');
+    const info = el('div','g-score','');
+    const flagBtn = el('button','btn small','🚩 Флажок: выкл'); flagBtn.type = 'button';
+    head.append(info, flagBtn);
+    const wrap = el('div','ms-wrap');
+    const gd = el('div','ms-grid');
+    gd.style.gridTemplateColumns = `repeat(${C}, auto)`;
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    wrap.append(gd, restart);
+    host.append(head, wrap);
+
+    let flagMode = false;
+    flagBtn.onclick = () => {
+        flagMode = !flagMode;
+        flagBtn.textContent = flagMode ? '🚩 Флажок: вкл' : '🚩 Флажок: выкл';
+        flagBtn.style.background = flagMode ? 'var(--coral)' : 'var(--sun)';
+    };
+    function init() {
+        grid = Array.from({length:R}, () => Array(C).fill(0));
+        open = Array.from({length:R}, () => Array(C).fill(false));
+        flag = Array.from({length:R}, () => Array(C).fill(false));
+        started = false; over = false; win = false;
+        recent.clear();
+        render(); updateInfo();
+    }
+    function placeMines(sr, sc) {
+        let placed = 0;
+        while (placed < MINES) {
+            const r = Math.floor(Math.random()*R), c = Math.floor(Math.random()*C);
+            if (grid[r][c] === -1) continue;
+            if (Math.abs(r - sr) <= 1 && Math.abs(c - sc) <= 1) continue;
+            grid[r][c] = -1; placed++;
+        }
+        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            if (grid[r][c] === -1) continue;
+            let n = 0;
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                const nr = r+dr, nc = c+dc;
+                if (nr>=0 && nr<R && nc>=0 && nc<C && grid[nr][nc] === -1) n++;
+            }
+            grid[r][c] = n;
+        }
+    }
+    function reveal(r, c) {
+        if (r<0||r>=R||c<0||c>=C||open[r][c]||flag[r][c]) return;
+        open[r][c] = true; recent.add(r+','+c);
+        if (grid[r][c] === 0) for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) if (dr||dc) reveal(r+dr,c+dc);
+    }
+    function checkWin() {
+        let closed = 0;
+        for (let r=0;r<R;r++) for (let c=0;c<C;c++) if (!open[r][c]) closed++;
+        if (closed === MINES && !over) {
+            win = true; over = true;
+            beep(880, 0.15, 'sine', 0.08);
+            setTimeout(() => beep(1180, 0.2, 'sine', 0.08), 130);
+        }
+    }
+    function click(r, c) {
+        if (over || open[r][c]) return;
+        if (flagMode) { if (!open[r][c]) { flag[r][c] = !flag[r][c]; render(); updateInfo(); } return; }
+        if (flag[r][c]) return;
+        if (!started) { placeMines(r, c); started = true; }
+        if (grid[r][c] === -1) {
+            over = true;
+            beep(140, 0.4, 'sawtooth', 0.09);
+            for (let i=0;i<R;i++) for (let j=0;j<C;j++) if (grid[i][j] === -1) { open[i][j] = true; recent.add(i+','+j); }
+            gd.classList.add('shake'); setTimeout(() => gd.classList.remove('shake'), 450);
+            render(); return;
+        }
+        beep(520, 0.05, 'sine', 0.04);
+        reveal(r, c); checkWin(); render(); updateInfo();
+    }
+    function updateInfo() {
+        let f = 0;
+        for (let r=0;r<R;r++) for (let c=0;c<C;c++) if (flag[r][c]) f++;
+        info.textContent = `💣 ${MINES - f} · ${win ? 'Победа! 🎉' : over ? 'Взрыв 💥' : 'Игра идёт'}`;
+    }
+    function render() {
+        gd.innerHTML = '';
+        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            const b = el('button','ms-cell',''); b.type = 'button';
+            const key = r + ',' + c;
+            if (open[r][c]) {
+                b.classList.add('open');
+                if (recent.has(key)) b.classList.add('anim-open');
+                if (grid[r][c] === -1) { b.classList.add('mine'); b.textContent = '💣'; }
+                else if (grid[r][c] > 0) {
+                    b.textContent = grid[r][c];
+                    const colors = ['','#4fc3f7','#3ddbb0','#ff7ab8','#c08bff','#ffb26b','#ff6b6b','#1d1b4d','#666'];
+                    b.style.color = colors[grid[r][c]] || 'inherit';
+                }
+            } else if (flag[r][c]) { b.classList.add('flag'); b.textContent = '🚩'; }
+            b.onclick = () => click(r, c);
+            b.oncontextmenu = e => { e.preventDefault(); if (over || open[r][c]) return; flag[r][c] = !flag[r][c]; render(); updateInfo(); };
+            gd.appendChild(b);
+        }
+        setTimeout(() => recent.clear(), 320);
+    }
+    restart.onclick = init; init();
+    return null;
+}
+
+/* =====================================================================
+   КРУШИТЕЛЬ — бесконечный, плавное движение доски
+   ===================================================================== */
+function mountBreakout(host) {
+    const W = 380, H = 440;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H; c.className = 'g-canvas'; c.style.maxWidth = W + 'px';
+
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','Очки: 0');
+    const livesEl = el('div','g-sub','Жизни: ❤❤❤');
+    head.append(scoreEl, livesEl);
+    host.append(head, c);
+
+    const ctx = c.getContext('2d');
+    const PW = 84, PH = 12, COLS = 7, ROWS = 5;
+    const BW = (W - 20) / COLS, BH = 18;
+    let paddleX, targetPaddleX, ball, bricks, score, lives, over, win, started, stop;
+    const PADDLE_LERP = 0.22;
+
+    function reset(full) {
+        paddleX = W/2 - PW/2;
+        targetPaddleX = paddleX;
+        ball = { x: W/2, y: H - 60, dx: 3.2, dy: -3.6, r: 7 };
+        if (full || !bricks) {
+            bricks = [];
+            for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++)
+                bricks.push({ x: 10 + col*BW + 2, y: 44 + r*BH + 2, w: BW - 4, h: BH - 4, alive: true, row: r });
+            score = 0; lives = 3; started = false;
+        }
+        over = false; win = false; updateHud();
+    }
+    function updateHud() {
+        scoreEl.textContent = 'Очки: ' + score;
+        livesEl.textContent = 'Жизни: ' + '❤'.repeat(Math.max(0, lives));
+    }
+    function loop(t, dt) {
+        const k = Math.min(2.5, dt / 16.67);
+
+        // Плавное движение доски
+        const diff = targetPaddleX - paddleX;
+        if (Math.abs(diff) > 0.5) {
+            paddleX += diff * PADDLE_LERP * k;
+        } else {
+            paddleX = targetPaddleX;
+        }
+        paddleX = Math.max(0, Math.min(W - PW, paddleX));
+
+        if (!started || over || win) { draw(); return; }
+
+        ball.x += ball.dx * k; ball.y += ball.dy * k;
+
+        if (ball.x - ball.r < 0) { ball.x = ball.r; ball.dx = -ball.dx; }
+        if (ball.x + ball.r > W) { ball.x = W - ball.r; ball.dx = -ball.dx; }
+        if (ball.y - ball.r < 0) { ball.y = ball.r; ball.dy = -ball.dy; }
+
+        if (ball.y + ball.r >= H - 28 && ball.y + ball.r <= H - 12 &&
+            ball.x > paddleX - 6 && ball.x < paddleX + PW + 6) {
+            ball.y = H - 28 - ball.r;
+            ball.dy = -Math.abs(ball.dy);
+            const hit = (ball.x - (paddleX + PW/2)) / (PW/2);
+            ball.dx = 4.6 * hit;
+            beep(440, 0.05, 'square', 0.05);
+        }
+
+        for (const b of bricks) {
+            if (!b.alive) continue;
+            if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w &&
+                ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+                b.alive = false;
+                ball.dy = -ball.dy;
+                score += 10;
+                beep(660, 0.05, 'triangle', 0.05);
+                updateHud(); break;
+            }
+        }
+
+        if (ball.y - ball.r > H) {
+            lives--; updateHud();
+            beep(150, 0.25, 'sawtooth', 0.08);
+            if (lives <= 0) { over = true; recordHi('breakout', score, false); }
+            else { ball = { x: W/2, y: H - 60, dx: 3.2, dy: -3.6, r: 7 }; started = false; }
+        }
+
+        // Бесконечный режим: после всех кирпичей — восстановить и продолжить
+        if (bricks.every(b => !b.alive)) {
+            for (const b of bricks) b.alive = true;
+            ball = { x: W/2, y: H - 60, dx: 3.6, dy: -4.2, r: 7 };
+            started = false;
+            beep(880, 0.15, 'sine', 0.08);
+            setTimeout(() => beep(1180, 0.25, 'sine', 0.08), 140);
+            toast('🧱 Все кирпичи разбиты! Новый раунд!');
+        }
+
+        draw();
+    }
+    function draw() {
+        ctx.fillStyle = '#0f0e22'; ctx.fillRect(0, 0, W, H);
+        const colors = ['#ff6b6b','#ffb26b','#ffd23f','#3ddbb0','#4fc3f7'];
+        for (const b of bricks) {
+            if (!b.alive) continue;
+            ctx.fillStyle = colors[b.row % colors.length];
+            ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 4); ctx.fill();
+        }
+        ctx.fillStyle = '#3ddbb0';
+        ctx.beginPath(); ctx.roundRect(paddleX, H - 24, PW, PH, 6); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2); ctx.fill();
+        if (!started && !over) {
+            ctx.fillStyle = 'rgba(255,255,255,.85)';
+            ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Кликни, чтобы запустить', W/2, H/2 + 60);
+        }
+        if (over) {
+            ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, H/2 - 46, W, 92);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Игра окончена', W/2, H/2 - 6);
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('Очки: ' + score + ' · клик — заново', W/2, H/2 + 24);
+        }
+    }
+    function pointerX(e) {
+        const r = c.getBoundingClientRect();
+        return (e.clientX - r.left) * (W / r.width);
+    }
+    c.addEventListener('pointermove', e => { targetPaddleX = Math.max(0, Math.min(W - PW, pointerX(e) - PW/2)); });
+    c.addEventListener('pointerdown', e => {
+        targetPaddleX = Math.max(0, Math.min(W - PW, pointerX(e) - PW/2));
+        if (over) { reset(true); started = true; }
+        else started = true;
+    });
+    const keyFn = e => {
+        const step = 34;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); targetPaddleX = Math.max(0, targetPaddleX - step); }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); targetPaddleX = Math.min(W - PW, targetPaddleX + step); }
+        if (e.key === ' ' && !started) { e.preventDefault(); started = true; }
+    };
+    document.addEventListener('keydown', keyFn);
+    reset(true);
+    stop = rafLoop(loop);
+    return () => { stop(); document.removeEventListener('keydown', keyFn); };
+}
+
+/* =====================================================================
+   КАРТОЧКИ
+   ===================================================================== */
+function mountMemory(host) {
+    const ICONS = ['🍎','🍋','🍇','🍒','🥝','🍑','🍍','🥥'];
+    let deck, first, lock, moves, found;
+    const head = el('div','g-head');
+    const info = el('div','g-score','Ходы: 0');
+    const best = el('div','g-sub', 'Рекорд: ' + (stats.hi.memory ? stats.hi.memory + ' ходов' : '—'));
+    head.append(info, best);
+    const grid = el('div','mem-grid');
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    restart.style.marginTop = '14px';
+    host.append(head, grid, restart);
+
+    function init() {
+        deck = ICONS.concat(ICONS).map((ic, i) => ({ ic, id: i, done: false, flipped: false }));
+        for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+        first = null; lock = false; moves = 0; found = 0;
+        info.textContent = 'Ходы: 0';
+        render();
+    }
+    function render() {
+        grid.innerHTML = '';
+        deck.forEach((card, i) => {
+            const b = el('button','mem-card', ''); b.type = 'button';
+            if (card.done) { b.classList.add('done'); b.textContent = card.ic; }
+            else if (card.flipped) { b.classList.add('flipped'); b.textContent = card.ic; }
+            else b.textContent = '❔';
+            b.onclick = () => flip(i, b);
+            grid.appendChild(b);
+        });
+    }
+    function flip(i, btn) {
+        const card = deck[i];
+        if (lock || card.done || card.flipped) return;
+        card.flipped = true; btn.classList.add('flipped'); btn.textContent = card.ic;
+        beep(520 + i * 12, 0.07, 'sine', 0.05);
+        if (first === null) { first = i; return; }
+        moves++; info.textContent = 'Ходы: ' + moves; lock = true;
+        const a = deck[first];
+        if (a.ic === card.ic) {
+            setTimeout(() => {
+                a.done = card.done = true; a.flipped = card.flipped = false; found++;
+                beep(880, 0.09, 'sine', 0.06); setTimeout(() => beep(1180, 0.11, 'sine', 0.06), 80);
+                first = null; lock = false; render();
+                if (found === ICONS.length) {
+                    recordHi('memory', moves, true);
+                    best.textContent = 'Рекорд: ' + (stats.hi.memory || moves) + ' ходов';
+                    toast('🎉 Все пары найдены за ' + moves + ' ходов!');
+                }
+            }, 420);
+        } else {
+            beep(220, 0.13, 'triangle', 0.05);
+            setTimeout(() => { a.flipped = card.flipped = false; first = null; lock = false; render(); }, 720);
+        }
+    }
+    restart.onclick = init; init();
+    return null;
+}
+
+/* =====================================================================
+   САЙМОН
+   ===================================================================== */
+function mountSimon(host) {
+    const TONES = [329.63, 415.30, 523.25, 659.25];
+    const COLORS = ['#ff6b6b', '#4fc3f7', '#3ddbb0', '#ffd23f'];
+    let seq = [], round = 0, inputIdx = 0, accepting = false, timers = [];
+
+    const head = el('div','g-head');
+    const info = el('div','g-score','Раунд: 0');
+    const best = el('div','g-sub','Рекорд: ' + (stats.hi.simon || 0));
+    head.append(info, best);
+    const board = el('div','simon-grid');
+    const btns = COLORS.map((c, i) => {
+        const b = el('button'); b.type = 'button';
+        b.style.cssText = `aspect-ratio:1;border:4px solid var(--ink);border-radius:18px;background:${c};opacity:.55;cursor:pointer;transition:transform .12s, opacity .12s, box-shadow .12s;`;
+        b.onclick = () => press(i);
+        board.appendChild(b); return b;
+    });
+    const status = el('div','hint','Нажми «Старт»');
+    const startBtn = el('button','btn small','Старт'); startBtn.type = 'button';
+    startBtn.onclick = start;
+    host.append(head, board, status, startBtn);
+
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+    function start() {
+        clearTimers();
+        seq = []; round = 0; inputIdx = 0; accepting = false;
+        info.textContent = 'Раунд: 0'; status.textContent = 'Смотри и запоминай…';
+        nextRound();
+    }
+    function nextRound() {
+        round++; info.textContent = 'Раунд: ' + round;
+        seq.push(Math.floor(Math.random() * 4));
+        playSeq();
+    }
+    function lit(i, ms) {
+        const b = btns[i];
+        b.style.opacity = '1'; b.style.transform = 'scale(1.06)';
+        b.style.boxShadow = '0 0 22px ' + COLORS[i];
+        beep(TONES[i], 0.28, 'sine', 0.08);
+        const t = setTimeout(() => { b.style.opacity = '.55'; b.style.transform = 'scale(1)'; b.style.boxShadow = 'none'; }, ms || 360);
+        timers.push(t);
+    }
+    function playSeq() {
+        accepting = false; inputIdx = 0;
+        seq.forEach((v, idx) => timers.push(setTimeout(() => lit(v, 340), 620 * idx + 200)));
+        timers.push(setTimeout(() => { accepting = true; status.textContent = 'Твой ход!'; }, 620 * seq.length + 260));
+    }
+    function press(i) {
+        if (!accepting) return;
+        lit(i, 180);
+        if (i === seq[inputIdx]) {
+            inputIdx++;
+            if (inputIdx === seq.length) {
+                accepting = false; status.textContent = 'Верно! 🎉';
+                beep(880, 0.1, 'sine', 0.05);
+                timers.push(setTimeout(nextRound, 700));
+            }
+        } else {
+            accepting = false;
+            status.textContent = 'Ошибка! Раунд ' + Math.max(0, round - 1);
+            beep(150, 0.35, 'sawtooth', 0.09);
+            board.classList.add('shake'); setTimeout(() => board.classList.remove('shake'), 450);
+            recordHi('simon', Math.max(0, round - 1), false);
+            best.textContent = 'Рекорд: ' + (stats.hi.simon || 0);
+        }
+    }
+    start();
+    return () => clearTimers();
+}
+
+/* =====================================================================
+   2048
+   ===================================================================== */
+function mount2048(host) {
+    const N = 4;
+    let grid, score, over;
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','Очки: 0');
+    const bestEl  = el('div','g-sub','Рекорд: ' + (stats.hi.g2048 || 0));
+    head.append(scoreEl, bestEl);
+    const board = el('div','g2048');
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    restart.style.marginTop = '14px';
+    host.append(head, board, restart);
+
+    const COLORS = { 2:'#eee4da',4:'#ede0c8',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e' };
+
+    function init() {
+        grid = Array.from({length:N}, () => Array(N).fill(0));
+        score = 0; over = false;
+        addTile(); addTile(); render();
+    }
+    function addTile() {
+        const free = [];
+        for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (!grid[r][c]) free.push([r,c]);
+        if (!free.length) return;
+        const [r,c] = free[Math.floor(Math.random()*free.length)];
+        grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function render() {
+        board.innerHTML = '';
+        for (let r=0;r<N;r++) for (let c=0;c<N;c++) {
+            const v = grid[r][c];
+            const cell = el('div','g2048-cell', v ? String(v) : '');
+            if (v) {
+                cell.classList.add('tile');
+                cell.style.background = COLORS[v] || '#3ddbb0';
+                cell.style.color = v <= 4 ? '#1d1b4d' : '#fff';
+                cell.style.fontSize = v >= 1024 ? '1rem' : v >= 128 ? '1.15rem' : '1.3rem';
+            }
+            board.appendChild(cell);
+        }
+        scoreEl.textContent = 'Очки: ' + score;
+    }
+    function move(dir) {
+        if (over) return;
+        const before = JSON.stringify(grid);
+        const line = (get, set) => {
+            const vals = get().filter(v => v);
+            const out = [];
+            for (let i = 0; i < vals.length; i++) {
+                if (i < vals.length - 1 && vals[i] === vals[i+1]) { out.push(vals[i]*2); score += vals[i]*2; i++; }
+                else out.push(vals[i]);
+            }
+            while (out.length < N) out.push(0);
+            set(out);
+        };
+        if (dir === 'left')  for (let r=0;r<N;r++) line(() => grid[r].slice(), v => grid[r] = v);
+        if (dir === 'right') for (let r=0;r<N;r++) line(() => grid[r].slice().reverse(), v => grid[r] = v.reverse());
+        if (dir === 'up')    for (let c=0;c<N;c++) line(() => grid.map(row => row[c]), v => v.forEach((x,i) => grid[i][c] = x));
+        if (dir === 'down')  for (let c=0;c<N;c++) line(() => grid.map(row => row[c]).reverse(), v => v.reverse().forEach((x,i) => grid[i][c] = x));
+        if (JSON.stringify(grid) !== before) { addTile(); beep(440 + Math.random()*80, 0.05, 'sine', 0.035); }
+        if (grid.flat().includes(2048) && !over) { toast('🏆 Ты собрал 2048!'); recordHi('g2048', score, false); bestEl.textContent = 'Рекорд: ' + (stats.hi.g2048 || score); over = true; }
+        if (!canMove()) { over = true; recordHi('g2048', score, false); bestEl.textContent = 'Рекорд: ' + (stats.hi.g2048 || score); toast('Игра окончена. Очки: ' + score); }
+        render();
+    }
+    function canMove() {
+        for (let r=0;r<N;r++) for (let c=0;c<N;c++) {
+            if (!grid[r][c]) return true;
+            if (c < N-1 && grid[r][c] === grid[r][c+1]) return true;
+            if (r < N-1 && grid[r][c] === grid[r+1][c]) return true;
+        }
+        return false;
+    }
+    const keyFn = e => {
+        const map = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down' };
+        if (map[e.key]) { e.preventDefault(); move(map[e.key]); }
+    };
+    document.addEventListener('keydown', keyFn);
+    let sx = 0, sy = 0;
+    board.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+    board.addEventListener('pointerup', e => {
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+        move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    });
+    restart.onclick = init; init();
+    return () => document.removeEventListener('keydown', keyFn);
+}
+
+/* =====================================================================
+   ОБЩИЕ КАРТИНКИ ДЛЯ ПЯТНАШЕК И ПАЗЛОВ
+   ===================================================================== */
+const PICS = [
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' preserveAspectRatio='none'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ff6b6b'/><stop offset='0.6' stop-color='#ffb26b'/><stop offset='1' stop-color='#ffd23f'/></linearGradient></defs><rect width='300' height='300' fill='url(#s)'/><circle cx='150' cy='180' r='55' fill='#fff8d6'/><polygon points='0,300 70,180 140,250 210,170 300,300' fill='#3d2b5a'/><polygon points='0,300 100,220 180,270 260,210 300,300' fill='#2a1e40'/></svg>`,
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' preserveAspectRatio='none'><defs><linearGradient id='sk' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#9be7ff'/><stop offset='1' stop-color='#eefaff'/></linearGradient></defs><rect width='300' height='300' fill='url(#sk)'/><rect y='140' width='300' height='160' fill='#4fc3f7'/><rect y='220' width='300' height='80' fill='#1d5b8c'/><circle cx='240' cy='60' r='30' fill='#ffd23f'/><path d='M20 160 q30 -20 60 0 t60 0 t60 0 t60 0' fill='none' stroke='#fff' stroke-width='3' opacity='0.6'/></svg>`,
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' preserveAspectRatio='none'><rect width='300' height='300' fill='#0b0920'/><circle cx='80' cy='80' r='2' fill='#fff'/><circle cx='220' cy='60' r='2' fill='#fff'/><circle cx='250' cy='200' r='1.5' fill='#fff'/><circle cx='50' cy='240' r='1.5' fill='#fff'/><circle cx='180' cy='150' r='1.5' fill='#fff'/><circle cx='150' cy='150' r='70' fill='#ffd23f'/><circle cx='150' cy='150' r='70' fill='none' stroke='#ff9f45' stroke-width='3'/><ellipse cx='150' cy='150' rx='110' ry='28' fill='none' stroke='#ff7ab8' stroke-width='4' transform='rotate(-20 150 150)'/><circle cx='240' cy='80' r='18' fill='#c08bff'/></svg>`,
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' preserveAspectRatio='none'><rect width='300' height='300' fill='#b8e986'/><rect y='240' width='300' height='60' fill='#7cb342'/><circle cx='110' cy='110' r='30' fill='#ff7ab8'/><circle cx='190' cy='110' r='30' fill='#ff7ab8'/><circle cx='110' cy='160' r='30' fill='#ff7ab8'/><circle cx='190' cy='160' r='30' fill='#ff7ab8'/><circle cx='150' cy='135' r='28' fill='#ffd23f'/><rect x='146' y='180' width='8' height='90' fill='#4a7c3f'/><ellipse cx='125' cy='220' rx='22' ry='10' fill='#4a7c3f'/><ellipse cx='175' cy='250' rx='22' ry='10' fill='#4a7c3f'/></svg>`
+];
+const PIC_NAMES = ['Закат', 'Море', 'Космос', 'Цветок'];
+
+/* =====================================================================
+   ПЯТНАШКИ — с настоящими картинками как в Пазлах
+   ===================================================================== */
+function mountFifteen(host) {
+    const N = 4;
+    let board, moves, solved, cellEls = [];
+    let theme = 'numbers';
+    let picIndex = 3;
+    let movesEl, bestEl, gridEl, themeBtn, picBar;
+
+    const head = el('div','g-head');
+    movesEl = el('div','g-score','Ходы: 0');
+    bestEl  = el('div','g-sub', 'Рекорд: ' + (stats.hi.fifteen ? stats.hi.fifteen + ' ходов' : '—'));
+    head.append(movesEl, bestEl);
+
+    picBar = el('div');
+    picBar.style.cssText = 'display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;';
+    picBar.hidden = true;
+    PIC_NAMES.forEach((name, i) => {
+        const b = el('button','btn small', name);
+        b.type = 'button';
+        b.onclick = () => { picIndex = i; render(); };
+        picBar.appendChild(b);
+    });
+
+    gridEl = el('div','fifteen-grid');
+    const controls = el('div');
+    controls.style.cssText = 'display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;';
+    themeBtn = el('button','btn small','🖼 Картинка'); themeBtn.type = 'button';
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    controls.append(themeBtn, restart);
+
+    host.append(head, picBar, gridEl, controls);
+
+    themeBtn.onclick = () => {
+        theme = theme === 'numbers' ? 'picture' : 'numbers';
+        themeBtn.textContent = theme === 'numbers' ? '🖼 Картинка' : '🔢 Цифры';
+        picBar.hidden = theme !== 'picture';
+        render();
+        beep(600, 0.05, 'triangle', 0.04);
+    };
+
+    function solvedState() {
+        const a = [];
+        for (let i = 1; i < N*N; i++) a.push(i);
+        a.push(0);
+        return a;
+    }
+    function isSolved() {
+        for (let i = 0; i < N*N - 1; i++) if (board[i] !== i + 1) return false;
+        return board[N*N - 1] === 0;
+    }
+    function neighbors(idx) {
+        const r = Math.floor(idx / N), c = idx % N, out = [];
+        if (r > 0) out.push(idx - N);
+        if (r < N - 1) out.push(idx + N);
+        if (c > 0) out.push(idx - 1);
+        if (c < N - 1) out.push(idx + 1);
+        return out;
+    }
+    function shuffleBoard() {
+        board = solvedState();
+        let blank = N*N - 1, prev = -1;
+        for (let i = 0; i < 400; i++) {
+            const nb = neighbors(blank).filter(x => x !== prev);
+            const pick = nb[Math.floor(Math.random() * nb.length)];
+            board[blank] = board[pick]; board[pick] = 0;
+            prev = blank; blank = pick;
+        }
+        if (isSolved()) shuffleBoard();
+    }
+    function init() {
+        shuffleBoard();
+        moves = 0; solved = false;
+        movesEl.textContent = 'Ходы: 0';
+        bestEl.textContent = 'Рекорд: ' + (stats.hi.fifteen ? stats.hi.fifteen + ' ходов' : '—');
+        buildGrid(); render();
+    }
+    function buildGrid() {
+        gridEl.innerHTML = '';
+        cellEls = [];
+        for (let i = 0; i < N*N; i++) {
+            const b = el('button','fifteen-cell'); b.type = 'button';
+            b.addEventListener('click', () => click(i));
+            gridEl.appendChild(b);
+            cellEls.push(b);
+        }
+    }
+    function render() {
+        const picUrl = svgUri(PICS[picIndex]);
+        board.forEach((v, i) => {
+            const b = cellEls[i];
+            if (!b) return;
+            b.classList.toggle('empty', v === 0);
+            b.classList.toggle('solved', solved && v !== 0);
+            if (v === 0) {
+                b.textContent = '';
+                b.style.background = 'transparent';
+                b.style.backgroundImage = 'none';
+            } else if (theme === 'picture') {
+                const origIdx = v - 1;
+                const r = Math.floor(origIdx / N), c = origIdx % N;
+                b.textContent = '';
+                b.style.backgroundImage = `url("${picUrl}")`;
+                b.style.backgroundSize = `${N*100}% ${N*100}%`;
+                b.style.backgroundPosition = `${(c/(N-1))*100}% ${(r/(N-1))*100}%`;
+                b.style.background = '';
+            } else {
+                b.textContent = String(v);
+                b.style.backgroundImage = 'none';
+                b.style.background = 'var(--mint)';
+            }
+        });
+    }
+    function click(i) {
+        if (solved) return;
+        const blank = board.indexOf(0);
+        if (!neighbors(blank).includes(i)) return;
+        board[blank] = board[i]; board[i] = 0;
+        moves++;
+        movesEl.textContent = 'Ходы: ' + moves;
+        const movedBtn = cellEls[blank];
+        if (movedBtn) { movedBtn.classList.remove('moved'); void movedBtn.offsetWidth; movedBtn.classList.add('moved'); }
+        beep(500 + (board[blank] || 0) * 20, 0.05, 'sine', 0.04);
+        render();
+        if (isSolved()) {
+            solved = true;
+            render();
+            recordHi('fifteen', moves, true);
+            bestEl.textContent = 'Рекорд: ' + (stats.hi.fifteen || moves) + ' ходов';
+            beep(880, 0.15, 'sine', 0.07);
+            setTimeout(() => beep(1180, 0.2, 'sine', 0.07), 140);
+            toast('🎉 Пятнашки собраны за ' + moves + ' ходов!');
+        }
+    }
+    restart.onclick = init; init();
+    return null;
+}
+
+/* =====================================================================
+   ПАЗЛ — с анимацией смены фигур
+   ===================================================================== */
+function mountPuzzle(host) {
+    const N = 3;
+    let picIndex = 0, board, selected, moves, won, lock;
+
+    const head = el('div','g-head');
+    const info = el('div','g-score','Ходы: 0');
+    const bestEl = el('div','g-sub','Рекорд: ' + (stats.hi.puzzle ? stats.hi.puzzle + ' ходов' : '—'));
+    head.append(info, bestEl);
+
+    const picBar = el('div');
+    picBar.style.cssText = 'display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;';
+    PIC_NAMES.forEach((name, i) => {
+        const b = el('button','btn small', name);
+        b.type = 'button';
+        b.onclick = () => { picIndex = i; newGame(); };
+        picBar.appendChild(b);
+    });
+    const grid = el('div','puzzle-grid');
+    const restart = el('button','btn small','Перемешать'); restart.type = 'button';
+    restart.style.marginTop = '12px';
+    host.append(head, picBar, grid, restart);
+
+    let picUrl = svgUri(PICS[0]);
+
+    function newGame() {
+        board = [];
+        for (let i = 0; i < N*N; i++) board.push(i);
+        for (let i = board.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [board[i], board[j]] = [board[j], board[i]];
+        }
+        selected = null; moves = 0; won = false; lock = false;
+        picUrl = svgUri(PICS[picIndex]);
+        render();
+    }
+
+    function render() {
+        info.textContent = 'Ходы: ' + moves;
+        grid.innerHTML = '';
+        board.forEach((origIdx, pos) => {
+            const tile = el('button','puzzle-tile');
+            tile.type = 'button';
+            const r = Math.floor(origIdx / N), c = origIdx % N;
+            tile.style.backgroundImage = `url("${picUrl}")`;
+            tile.style.backgroundSize = `${N*100}% ${N*100}%`;
+            tile.style.backgroundPosition = `${(c/(N-1))*100}% ${(r/(N-1))*100}%`;
+            if (selected === pos) tile.classList.add('sel');
+            if (won) tile.classList.add('solved');
+            tile.onclick = () => click(pos);
+            grid.appendChild(tile);
+        });
+    }
+
+    function updateTile(pos) {
+        const tile = grid.children[pos];
+        if (!tile) return;
+        const origIdx = board[pos];
+        const r = Math.floor(origIdx / N), c = origIdx % N;
+        tile.style.backgroundImage = `url("${picUrl}")`;
+        tile.style.backgroundSize = `${N*100}% ${N*100}%`;
+        tile.style.backgroundPosition = `${(c/(N-1))*100}% ${(r/(N-1))*100}%`;
+        tile.classList.remove('sel');
+        if (won) tile.classList.add('solved');
+    }
+
+    function click(pos) {
+        if (won || lock) return;
+        if (selected === null) {
+            selected = pos;
+            render();
+            beep(520, 0.05, 'sine', 0.04);
+        } else if (selected === pos) {
+            selected = null;
+            render();
+        } else {
+            const a = selected, b = pos;
+            selected = null;
+            lock = true;
+            const tiles = grid.children;
+            // убрать выделение, запустить анимацию
+            tiles[a].classList.remove('sel');
+            tiles[a].classList.add('swapping');
+            tiles[b].classList.add('swapping');
+            beep(620, 0.06, 'sine', 0.04);
+            setTimeout(() => {
+                [board[a], board[b]] = [board[b], board[a]];
+                moves++;
+                info.textContent = 'Ходы: ' + moves;
+                tiles[a].classList.remove('swapping');
+                tiles[b].classList.remove('swapping');
+                updateTile(a);
+                updateTile(b);
+                lock = false;
+                beep(720, 0.05, 'sine', 0.04);
+                if (board.every((v, i) => v === i)) {
+                    won = true;
+                    info.textContent = 'Ходы: ' + moves + ' 🎉';
+                    recordHi('puzzle', moves, true);
+                    bestEl.textContent = 'Рекорд: ' + (stats.hi.puzzle || moves) + ' ходов';
+                    beep(880, 0.15, 'sine', 0.07);
+                    setTimeout(() => beep(1180, 0.2, 'sine', 0.07), 140);
+                    toast('🎉 Пазл собран за ' + moves + ' ходов!');
+                    // пометить все как solved
+                    for (let i = 0; i < board.length; i++) {
+                        if (grid.children[i]) grid.children[i].classList.add('solved');
+                    }
+                }
+            }, 190);
+        }
+    }
+
+    restart.onclick = newGame;
+    newGame();
+    return null;
+}
+
+/* =====================================================================
+   WATER SORT
+   ===================================================================== */
+function mountWater(host) {
+    const COLORS = ['#ff6b6b','#4fc3f7','#ffd23f','#3ddbb0','#c08bff'];
+    const CAP = 4;
+    let tubes, sel, won;
+    const head = el('div','g-head');
+    const info = el('div','g-score','Разлей по цветам!');
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    head.append(info, restart);
+    const wrap = el('div','ws-tubes');
+    host.append(head, wrap);
+
+    function init() {
+        const units = [];
+        COLORS.forEach(c => { for (let i = 0; i < CAP; i++) units.push(c); });
+        for (let i = units.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [units[i],units[j]]=[units[j],units[i]]; }
+        tubes = [];
+        for (let t = 0; t < COLORS.length; t++) tubes.push(units.slice(t*CAP, t*CAP+CAP));
+        tubes.push([], []);
+        sel = -1; won = false; info.textContent = 'Разлей по цветам!';
+        render();
+    }
+    function isSolved() { return tubes.every(t => t.length === 0 || (t.length === CAP && t.every(x => x === t[0]))); }
+    function top(t) { return t[t.length - 1]; }
+    function canPour(from, to) {
+        if (from === to) return false;
+        const A = tubes[from], B = tubes[to];
+        if (!A.length || B.length >= CAP) return false;
+        if (!B.length) return true;
+        return top(A) === top(B);
+    }
+    function pour(from, to) {
+        const A = tubes[from], B = tubes[to];
+        const color = top(A);
+        while (A.length && top(A) === color && B.length < CAP) B.push(A.pop());
+        beep(600, 0.07, 'sine', 0.05);
+    }
+    function render() {
+        wrap.innerHTML = '';
+        tubes.forEach((t, i) => {
+            const tube = el('div','ws-tube');
+            if (i === sel) tube.classList.add('sel');
+            t.forEach(c => { const u = el('div','ws-unit'); u.style.background = c; tube.appendChild(u); });
+            tube.onclick = () => pick(i);
+            wrap.appendChild(tube);
+        });
+    }
+    function pick(i) {
+        if (won) return;
+        if (sel === -1) { if (tubes[i].length) { sel = i; beep(480, 0.05, 'sine', 0.04); render(); } return; }
+        if (sel === i) { sel = -1; render(); return; }
+        if (canPour(sel, i)) {
+            pour(sel, i); sel = -1; render();
+            if (isSolved()) {
+                won = true; info.textContent = '🎉 Готово!';
+                beep(880, 0.15, 'sine', 0.07);
+            }
+        } else {
+            beep(200, 0.12, 'square', 0.05); sel = i; render();
+        }
+    }
+    restart.onclick = init; init();
+    return null;
+}
+
+/* =====================================================================
+   BLOCK BLAST — с цветным предпросмотром
+   ===================================================================== */
+function mountBlock(host) {
+    const N = 8;
+    const SHAPES = [
+        [[0,0]],[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[0,1],[0,2],[0,3]],
+        [[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[1,0],[2,0],[3,0]],
+        [[0,0],[0,1],[1,0],[1,1]],
+        [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
+        [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+        [[0,0],[1,0],[1,1],[1,2]],[[0,2],[1,0],[1,1],[1,2]],
+        [[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,1],[1,0],[1,1],[1,2]]
+    ];
+    const PALETTE = ['#ff6b6b','#ffd23f','#3ddbb0','#4fc3f7','#c08bff','#ffb26b','#ff7ab8'];
+    let grid, pieces, score, over, clearing = false;
+    let cellEls = [];
+
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','Очки: 0');
+    const bestEl  = el('div','g-sub','Рекорд: ' + (stats.hi.block || 0));
+    head.append(scoreEl, bestEl);
+    const wrap = el('div','bb-wrap');
+    const gd = el('div','bb-grid');
+    const tray = el('div','bb-tray');
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    wrap.append(gd, tray);
+    host.append(head, wrap, restart);
+
+    function hexA(hex, a) {
+        const h = hex.replace('#','');
+        const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+        return `rgba(${r},${g},${b},${a})`;
+    }
+    function newPiece() {
+        const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+        return { cells: s.map(c => c.slice()), color: PALETTE[Math.floor(Math.random()*PALETTE.length)], used: false };
+    }
+    function init() {
+        grid = Array.from({length:N}, () => Array(N).fill(null));
+        score = 0; over = false; clearing = false;
+        pieces = [newPiece(), newPiece(), newPiece()];
+        scoreEl.textContent = 'Очки: 0';
+        renderGrid(); renderTray();
+    }
+    function renderGrid() {
+        gd.innerHTML = '';
+        cellEls = [];
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+            const cell = el('div','bb-cell');
+            cell.style.background = grid[r][c] || 'transparent';
+            if (grid[r][c]) cell.classList.add('filled');
+            gd.appendChild(cell);
+            cellEls.push(cell);
+        }
+    }
+    function renderTray() {
+        tray.innerHTML = '';
+        pieces.forEach((p, pi) => {
+            const maxR = Math.max(...p.cells.map(x => x[0]));
+            const maxC = Math.max(...p.cells.map(x => x[1]));
+            const pe = el('div','bb-piece');
+            if (p.used) pe.classList.add('used');
+            pe.style.gridTemplateColumns = `repeat(${maxC+1}, 19px)`;
+            pe.style.gridTemplateRows = `repeat(${maxR+1}, 19px)`;
+            const set = new Set(p.cells.map(([r,c]) => r + ',' + c));
+            for (let r = 0; r <= maxR; r++) for (let c = 0; c <= maxC; c++) {
+                const d = el('div','bb-pcell');
+                if (set.has(r + ',' + c)) d.style.background = p.color;
+                else d.classList.add('void');
+                pe.appendChild(d);
+            }
+            pe.addEventListener('pointerdown', e => startDrag(e, pi, pe));
+            tray.appendChild(pe);
+        });
+    }
+    let drag = null;
+    function startDrag(e, pi, pe) {
+        if (over || clearing || pieces[pi].used) return;
+        e.preventDefault();
+        const rect = pe.getBoundingClientRect();
+        const ghost = el('div','bb-ghost');
+        ghost.style.gridTemplateColumns = pe.style.gridTemplateColumns;
+        ghost.style.gridTemplateRows = pe.style.gridTemplateRows;
+        ghost.innerHTML = pe.innerHTML;
+        document.body.appendChild(ghost);
+        drag = { pi, ghost, offX: e.clientX - rect.left, offY: e.clientY - rect.top };
+        moveGhost(e.clientX, e.clientY);
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+    }
+    function moveGhost(x, y) {
+        drag.ghost.style.left = (x - drag.offX) + 'px';
+        drag.ghost.style.top  = (y - drag.offY) + 'px';
+    }
+    function computeTarget(x, y) {
+        const gr = gd.getBoundingClientRect();
+        const cs = gr.width / N;
+        const gx = (x - drag.offX) - gr.left;
+        const gy = (y - drag.offY) - gr.top;
+        return { r: Math.round(gy / cs), c: Math.round(gx / cs) };
+    }
+    function clearPreview() {
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+            const cell = cellEls[r*N + c];
+            if (!cell) continue;
+            cell.classList.remove('prev-ok','prev-bad');
+            cell.style.background = grid[r][c] || 'transparent';
+        }
+    }
+    function canPlace(pi, r0, c0) {
+        for (const [dr, dc] of pieces[pi].cells) {
+            const r = r0 + dr, c = c0 + dc;
+            if (r < 0 || r >= N || c < 0 || c >= N) return false;
+            if (grid[r][c]) return false;
+        }
+        return true;
+    }
+    function previewAt(r0, c0, valid) {
+        clearPreview();
+        const piece = pieces[drag.pi];
+        for (const [dr, dc] of piece.cells) {
+            const r = r0 + dr, c = c0 + dc;
+            if (r < 0 || r >= N || c < 0 || c >= N) continue;
+            const cell = cellEls[r*N + c];
+            if (!cell) continue;
+            if (valid) {
+                cell.style.background = hexA(piece.color, 0.6);
+                cell.classList.add('prev-ok');
+            } else {
+                cell.style.background = 'rgba(255,80,80,.5)';
+                cell.classList.add('prev-bad');
+            }
+        }
+    }
+    function onMove(e) {
+        if (!drag) return;
+        moveGhost(e.clientX, e.clientY);
+        const t = computeTarget(e.clientX, e.clientY);
+        previewAt(t.r, t.c, canPlace(drag.pi, t.r, t.c));
+    }
+    function onUp(e) {
+        if (!drag) return;
+        const t = computeTarget(e.clientX, e.clientY);
+        const ok = canPlace(drag.pi, t.r, t.c);
+        clearPreview();
+        drag.ghost.remove();
+        const pi = drag.pi;
+        drag = null;
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        if (!ok) { beep(180, 0.1, 'square', 0.05); return; }
+
+        const p = pieces[pi];
+        for (const [dr, dc] of p.cells) grid[t.r + dr][t.c + dc] = p.color;
+        p.used = true;
+        score += p.cells.length;
+        beep(620, 0.07, 'sine', 0.05);
+        scoreEl.textContent = 'Очки: ' + score;
+        renderGrid(); renderTray();
+
+        const fullRows = [], fullCols = [];
+        for (let r = 0; r < N; r++) if (grid[r].every(v => v)) fullRows.push(r);
+        for (let c = 0; c < N; c++) if (grid.every(row => row[c])) fullCols.push(c);
+
+        if (fullRows.length || fullCols.length) {
+            clearing = true;
+            const keys = new Set();
+            fullRows.forEach(r => { for (let c = 0; c < N; c++) keys.add(r*N + c); });
+            fullCols.forEach(c => { for (let r = 0; r < N; r++) keys.add(r*N + c); });
+            keys.forEach(k => { if (cellEls[k]) cellEls[k].classList.add('clearing'); });
+            beep(880, 0.1, 'sine', 0.06);
+            setTimeout(() => {
+                fullRows.forEach(r => { for (let c = 0; c < N; c++) grid[r][c] = null; });
+                fullCols.forEach(c => { for (let r = 0; r < N; r++) grid[r][c] = null; });
+                const n = fullRows.length + fullCols.length;
+                score += n * 10 + Math.max(0, n - 1) * 10;
+                scoreEl.textContent = 'Очки: ' + score;
+                if (pieces.every(x => x.used)) pieces = [newPiece(), newPiece(), newPiece()];
+                clearing = false;
+                renderGrid(); renderTray();
+                checkOver();
+            }, 190);
+            return;
+        }
+        if (pieces.every(x => x.used)) pieces = [newPiece(), newPiece(), newPiece()];
+        renderTray(); checkOver();
+    }
+    function anyPlacement() {
+        for (let pi = 0; pi < pieces.length; pi++) {
+            if (pieces[pi].used) continue;
+            for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (canPlace(pi, r, c)) return true;
+        }
+        return false;
+    }
+    function checkOver() {
+        if (clearing || anyPlacement()) return;
+        over = true;
+        recordHi('block', score, false);
+        bestEl.textContent = 'Рекорд: ' + (stats.hi.block || score);
+        toast('Игра окончена. Очки: ' + score);
+    }
+    restart.onclick = init; init();
+    return () => {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+    };
+}
+
+/* =====================================================================
+   РЕАКЦИЯ
+   ===================================================================== */
+function mountReact(host) {
+    const head = el('div','g-head');
+    const bestEl = el('div','g-sub','Рекорд: ' + (stats.hi.react ? stats.hi.react + ' мс' : '—'));
+    const box = el('div','react-box','Нажми, чтобы начать');
+    const again = el('button','btn small','Заново'); again.type = 'button';
+    again.style.marginTop = '14px';
+    head.appendChild(bestEl);
+    host.append(head, box, again);
+    let state = 'idle', t0 = 0, timer = null;
+    function setBox(text, cls) { box.textContent = text; box.className = 'react-box' + (cls ? ' ' + cls : ''); }
+    function start() {
+        if (state === 'wait') return;
+        clearTimeout(timer);
+        state = 'wait'; setBox('Жди зелёного…', 'wait');
+        timer = setTimeout(() => {
+            state = 'go'; t0 = performance.now();
+            setBox('ЖМИ! 🔥', 'go'); popEl(box);
+            beep(880, 0.08, 'sine', 0.06);
+        }, 1400 + Math.random() * 2200);
+    }
+    box.onclick = () => {
+        if (state === 'idle') { start(); return; }
+        if (state === 'wait') { clearTimeout(timer); state = 'idle'; setBox('Слишком рано! Нажми, чтобы попробовать снова'); beep(160, 0.25, 'sawtooth', 0.07); return; }
+        if (state === 'go') {
+            const ms = Math.round(performance.now() - t0);
+            state = 'idle'; setBox('⏱ ' + ms + ' мс');
+            beep(1000, 0.1, 'sine', 0.06);
+            recordHi('react', ms, true);
+            bestEl.textContent = 'Рекорд: ' + (stats.hi.react || ms) + ' мс';
+        }
+    };
+    again.onclick = () => { clearTimeout(timer); state = 'idle'; setBox('Нажми, чтобы начать'); };
+    return () => clearTimeout(timer);
+}
+
+/* =====================================================================
+   ONET
+   ===================================================================== */
+function mountOnet(host) {
+    const ROWS = 6, COLS = 6;
+    const ICONS = ['🍎','🍋','🍇','🍒','🥝','🍑','🍍','🥥','🍉','🍌','🍓','🫐','🍊','🥭','🍐','🥑','🌰','🍄'];
+    const TYPES = ROWS * COLS / 2;
+    const emojis = ICONS.slice(0, TYPES);
+    let tiles, grid, sel, lock, left;
+
+    const head = el('div','g-head');
+    const info = el('div','g-score','Осталось: ' + (ROWS*COLS));
+    const shuffleBtn = el('button','btn small','🔀 Перемешать'); shuffleBtn.type = 'button';
+    head.append(info, shuffleBtn);
+    const gd = el('div','onet-grid');
+    gd.style.gridTemplateColumns = `repeat(${COLS}, auto)`;
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    restart.style.marginTop = '14px';
+    host.append(head, gd, restart);
+
+    function init() {
+        tiles = [];
+        for (let i = 0; i < TYPES; i++) { tiles.push(i+1); tiles.push(i+1); }
+        for (let i = tiles.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [tiles[i],tiles[j]]=[tiles[j],tiles[i]]; }
+        sel = null; lock = false; left = ROWS*COLS;
+        grid = Array.from({length: ROWS+2}, () => Array(COLS+2).fill(0));
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) grid[r+1][c+1] = tiles[r*COLS + c];
+        render();
+    }
+    function render() {
+        gd.innerHTML = '';
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+            const v = grid[r+1][c+1];
+            const b = el('button', 'onet-cell', v ? emojis[v-1] : '');
+            b.type = 'button';
+            if (!v) b.classList.add('empty');
+            if (sel && sel.r === r+1 && sel.c === c+1) b.classList.add('sel');
+            b.onclick = () => pick(r+1, c+1);
+            gd.appendChild(b);
+        }
+        info.textContent = 'Осталось: ' + left;
+    }
+    function inside(r, c) { return r >= 0 && r < ROWS+2 && c >= 0 && c < COLS+2; }
+    function canLink(r1, c1, r2, c2) {
+        const R = ROWS+2, C = COLS+2;
+        const dist = new Map();
+        const q = [];
+        const dr = [-1,0,1,0], dc = [0,1,0,-1];
+        for (let d = 0; d < 4; d++) q.push([r1, c1, d, 0]);
+        while (q.length) {
+            const [r, c, d, t] = q.shift();
+            const nr = r + dr[d], nc = c + dc[d];
+            if (!inside(nr, nc)) continue;
+            const isTarget = (nr === r2 && nc === c2);
+            if (!isTarget && grid[nr][nc] !== 0) continue;
+            if (isTarget) return true;
+            const key = (nr * C + nc) * 4 + d;
+            const prev = dist.get(key);
+            if (prev !== undefined && prev <= t) continue;
+            dist.set(key, t);
+            q.push([nr, nc, d, t]);
+            if (t < 2) { q.push([nr, nc, (d+1)%4, t+1]); q.push([nr, nc, (d+3)%4, t+1]); }
+        }
+        return false;
+    }
+    function pick(r, c) {
+        if (lock) return;
+        const v = grid[r][c];
+        if (!v) { sel = null; render(); return; }
+        if (!sel) { sel = { r, c }; beep(520, 0.05, 'sine', 0.04); render(); return; }
+        if (sel.r === r && sel.c === c) { sel = null; render(); return; }
+        const v2 = grid[sel.r][sel.c];
+        if (v !== v2) { sel = { r, c }; beep(400, 0.05, 'sine', 0.04); render(); return; }
+        if (canLink(sel.r, sel.c, r, c)) {
+            const a = sel, b = { r, c };
+            const i1 = (a.r-1)*COLS + (a.c-1);
+            const i2 = (b.r-1)*COLS + (b.c-1);
+            const nodes = gd.children;
+            if (nodes[i1]) nodes[i1].classList.add('removing');
+            if (nodes[i2]) nodes[i2].classList.add('removing');
+            lock = true; sel = null;
+            beep(820, 0.08, 'sine', 0.05);
+            setTimeout(() => {
+                grid[a.r][a.c] = 0; grid[b.r][b.c] = 0; left -= 2;
+                lock = false; render();
+                if (left === 0) { beep(880, 0.15, 'sine', 0.07); toast('🎉 Поле очищено!'); }
+            }, 220);
+        } else { beep(200, 0.1, 'square', 0.05); sel = { r, c }; render(); }
+    }
+    function shuffle() {
+        if (lock) return;
+        const vals = [];
+        for (let r = 1; r <= ROWS; r++) for (let c = 1; c <= COLS; c++) if (grid[r][c]) vals.push(grid[r][c]);
+        for (let i = vals.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [vals[i],vals[j]]=[vals[j],vals[i]]; }
+        let k = 0;
+        for (let r = 1; r <= ROWS; r++) for (let c = 1; c <= COLS; c++) if (grid[r][c]) grid[r][c] = vals[k++];
+        sel = null; render(); beep(600, 0.08, 'triangle', 0.05);
+    }
+    shuffleBtn.onclick = shuffle;
+    restart.onclick = init;
+    init();
+    return null;
+}
+
+/* =====================================================================
+   ВИСЕЛИЦА
+   ===================================================================== */
+function mountHangman(host) {
+    const WORDS = [
+        ['СОВА','Птица, которая не спит ночью'],['КОСМОС','Бесконечное пространство со звёздами'],
+        ['КОТИК','Пушистый любимец с усами'],['ТЕТРИС','Игра с падающими фигурами'],
+        ['ЗМЕЙКА','Ползёт и ест яблоки'],['РАДУГА','Семь цветов после дождя'],
+        ['МОРОЖЕНОЕ','Холодный десерт'],['ТЕЛЕФОН','Устройство для звонков'],
+        ['ВЕЛОСИПЕД','Двухколёсный транспорт'],['БИБЛИОТЕКА','Дом для книг'],
+        ['ПИРАМИДА','Древняя постройка в Египте'],['МУЛЬТФИЛЬМ','Рисованная история']
+    ];
+    const ALPHA = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
+    let word, hint, guessed, wrong, over;
+
+    const head = el('div','g-head');
+    const info = el('div','g-score','');
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    head.append(info, restart);
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 160 140');
+    svg.style.cssText = 'display:block;margin:0 auto;width:150px;height:132px;';
+    svg.innerHTML = `
+        <line x1="20" y1="130" x2="100" y2="130" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="40" y1="130" x2="40" y2="16" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="40" y1="16" x2="100" y2="16" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="100" y1="16" x2="100" y2="34" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+        <circle class="p" cx="100" cy="48" r="14" fill="none" stroke="var(--coral)" stroke-width="4" opacity="0"/>
+        <line class="p" x1="100" y1="62" x2="100" y2="94" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" opacity="0"/>
+        <line class="p" x1="100" y1="72" x2="80" y2="86" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" opacity="0"/>
+        <line class="p" x1="100" y1="72" x2="120" y2="86" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" opacity="0"/>
+        <line class="p" x1="100" y1="94" x2="84" y2="118" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" opacity="0"/>
+        <line class="p" x1="100" y1="94" x2="116" y2="118" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" opacity="0"/>
+    `;
+    const wordEl = el('div','hm-word','');
+    const hintEl = el('p','hint','');
+    const keys = el('div','hm-keys');
+    host.append(head, svg, wordEl, hintEl, keys);
+
+    function init() {
+        const pick = WORDS[Math.floor(Math.random() * WORDS.length)];
+        word = pick[0]; hint = pick[1];
+        guessed = new Set(); wrong = 0; over = false;
+        wordEl.textContent = '';
+        hintEl.textContent = '💡 ' + hint;
+        update(); renderKeys();
+    }
+    function update() {
+        wordEl.textContent = word.split('').map(ch => guessed.has(ch) ? ch : '·').join(' ');
+        info.textContent = 'Ошибки: ' + wrong + ' / 6';
+        svg.querySelectorAll('.p').forEach((p, i) => p.setAttribute('opacity', wrong >= (i + 1) ? '1' : '0'));
+        const solved = word.split('').every(ch => guessed.has(ch));
+        if (solved && !over) { over = true; info.textContent = '🎉 Победа!'; beep(880, 0.12, 'sine', 0.07); }
+        if (wrong >= 6 && !over) { over = true; info.textContent = '💀 Слово: ' + word; beep(150, 0.35, 'sawtooth', 0.08); }
+    }
+    function renderKeys() {
+        keys.innerHTML = '';
+        ALPHA.forEach(ch => {
+            const b = el('button','hm-key', ch); b.type = 'button';
+            if (guessed.has(ch)) b.disabled = true;
+            b.onclick = () => guess(ch, b);
+            keys.appendChild(b);
+        });
+    }
+    function guess(ch, btn) {
+        if (over || guessed.has(ch)) return;
+        guessed.add(ch);
+        if (word.includes(ch)) { beep(720, 0.08, 'sine', 0.05); btn.classList.add('good'); }
+        else { wrong++; beep(220, 0.14, 'triangle', 0.06); btn.classList.add('bad'); }
+        btn.disabled = true; popEl(btn); update();
+    }
+    restart.onclick = init; init();
+    return null;
+}
+
+/* =====================================================================
+   УГАДАЙ СЛОВО — Wordle
+   ===================================================================== */
+const WORDLE_WORDS = ['КОТИК','БАНАН','ЛИМОН','АРБУЗ','ЗЕБРА','ТУМАН','ЗАМОК','ГОРОД','РАДИО','ВАГОН','ВОЛНА','ВЕТЕР','СОСНА','ЗЕМЛЯ'];
+const WORDLE_KB = [
+    'ЙЦУКЕНГШЩЗХЪ'.split(''),
+    'ФЫВАПРОЛДЖЭ'.split(''),
+    'ЯЧСМИТЬБЮ'.split('')
+];
+
+function mountWord(host) {
+    const secret = WORDLE_WORDS[Math.floor(Math.random() * WORDLE_WORDS.length)];
+    const LEN = secret.length;
+    const MAX_GUESSES = 6;
+    let guesses = [];     // [{word, result}]
+    let current = '';
+    let won = false;
+    let over = false;
+
+    const head = el('div','g-head');
+    const info = el('div','g-score','Попыток: 0 / ' + MAX_GUESSES);
+    const restart = el('button','btn small','Заново'); restart.type = 'button';
+    head.append(info, restart);
+
+    const grid = el('div','wordle-grid');
+    const kb = el('div','wordle-keyboard');
+
+    host.append(head, grid, kb);
+
+    const keyStates = {};
+
+    function init() {
+        guesses = []; current = ''; won = false; over = false;
+        for (const k in keyStates) delete keyStates[k];
+        info.textContent = 'Попыток: 0 / ' + MAX_GUESSES;
+        renderGrid(); renderKB();
+    }
+
+    function evaluate(guess) {
+        const result = Array(LEN).fill('gray');
+        const remaining = secret.split('');
+        for (let i = 0; i < LEN; i++) {
+            if (guess[i] === secret[i]) { result[i] = 'green'; remaining[i] = null; }
+        }
+        for (let i = 0; i < LEN; i++) {
+            if (result[i] === 'green') continue;
+            const idx = remaining.indexOf(guess[i]);
+            if (idx !== -1) { result[i] = 'yellow'; remaining[idx] = null; }
+        }
+        return result;
+    }
+
+    function renderGrid() {
+        grid.innerHTML = '';
+        for (let r = 0; r < MAX_GUESSES; r++) {
+            const row = el('div','wordle-row');
+            const guess = guesses[r];
+            const isCurrent = r === guesses.length && !over;
+            for (let c = 0; c < LEN; c++) {
+                const cell = el('div','wordle-cell');
+                if (guess) {
+                    cell.textContent = guess.word[c] || '';
+                    cell.classList.add(guess.result[c]);
+                } else if (isCurrent) {
+                    cell.textContent = current[c] || '';
+                }
+                row.appendChild(cell);
+            }
+            grid.appendChild(row);
+        }
+    }
+
+    function renderKB() {
+        kb.innerHTML = '';
+        WORDLE_KB.forEach((rowLetters, ri) => {
+            const row = el('div','wordle-krow');
+            if (ri === WORDLE_KB.length - 1) {
+                const enter = el('button','wordle-key special','ENTER'); enter.type = 'button';
+                enter.onclick = submitGuess;
+                row.appendChild(enter);
+            }
+            rowLetters.forEach(ch => {
+                const b = el('button','wordle-key', ch); b.type = 'button';
+                const st = keyStates[ch];
+                if (st) b.classList.add(st);
+                b.onclick = () => pressKey(ch);
+                row.appendChild(b);
+            });
+            if (ri === WORDLE_KB.length - 1) {
+                const back = el('button','wordle-key special','⌫'); back.type = 'button';
+                back.onclick = () => pressKey('BACK');
+                row.appendChild(back);
+            }
+            kb.appendChild(row);
+        });
+    }
+
+    function pressKey(ch) {
+        if (over || won) return;
+        if (ch === 'BACK') { current = current.slice(0, -1); renderGrid(); return; }
+        if (ch === 'ENTER') { submitGuess(); return; }
+        if (current.length >= LEN) return;
+        if (!/^[А-ЯЁ]$/.test(ch)) return;
+        current += ch;
+        renderGrid();
+    }
+
+    function submitGuess() {
+        if (over || won) return;
+        if (current.length !== LEN) { toast('Введи слово из ' + LEN + ' букв'); return; }
+        const result = evaluate(current);
+        guesses.push({ word: current, result });
+        // Обновить состояния клавиш
+        for (let i = 0; i < LEN; i++) {
+            const ch = current[i], st = result[i];
+            const prev = keyStates[ch];
+            // приоритет: green > yellow > gray
+            if (prev === 'green') continue;
+            if (prev === 'yellow' && st !== 'green') continue;
+            keyStates[ch] = st;
+        }
+        info.textContent = 'Попыток: ' + guesses.length + ' / ' + MAX_GUESSES;
+        beep(620, 0.08, 'sine', 0.05);
+
+        if (current === secret) {
+            won = true;
+            toast('🎉 Угадал слово "' + secret + '" за ' + guesses.length + ' попыток!');
+            beep(880, 0.15, 'sine', 0.07);
+            setTimeout(() => beep(1180, 0.2, 'sine', 0.07), 140);
+        } else if (guesses.length >= MAX_GUESSES) {
+            over = true;
+            toast('❌ Не угадал. Слово было: ' + secret);
+            beep(150, 0.35, 'sawtooth', 0.08);
+        }
+        current = '';
+        renderGrid(); renderKB();
+    }
+
+    const keyFn = e => {
+        if (over || won) return;
+        if (e.key === 'Enter') { e.preventDefault(); submitGuess(); }
+        else if (e.key === 'Backspace') { e.preventDefault(); pressKey('BACK'); }
+        else if (e.key.length === 1 && /[а-яёА-ЯЁ]/.test(e.key)) {
+            pressKey(e.key.toUpperCase());
+        }
+    };
+    document.addEventListener('keydown', keyFn);
+    restart.onclick = init;
+    init();
+    return () => document.removeEventListener('keydown', keyFn);
+}
+
+/* =====================================================================
+   DOODLE JUMP
+   ===================================================================== */
+function mountDoodle(host) {
+    const W = 340, H = 480;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H; c.className = 'g-canvas'; c.style.maxWidth = W + 'px';
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','Высота: 0');
+    const bestEl  = el('div','g-sub','Рекорд: ' + (stats.hi.doodle || 0));
+    head.append(scoreEl, bestEl);
+    const dpad = el('div','dpad');
+    const mkBtn = (txt, dir) => { const b = el('button', null, txt); b.type='button'; b.onpointerdown = () => keys[dir] = true; b.onpointerup = () => keys[dir] = false; b.onpointerleave = () => keys[dir] = false; return b; };
+    dpad.append(el('span','sp'), el('span','sp'), el('span','sp'), mkBtn('←','l'), el('span','sp'), mkBtn('→','r'));
+    host.append(head, c, dpad);
+
+    const ctx = c.getContext('2d');
+    const PW = 34, PH = 34, PLW = 62, PLH = 12;
+    const G = 0.42, JUMP = -11.2;
+    let player, platforms, camera, score, over, keys, stop;
+
+    const keyFn = e => {
+        if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; }
+    };
+    const keyUp = e => {
+        if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') keys.l = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+    };
+    document.addEventListener('keydown', keyFn);
+    document.addEventListener('keyup', keyUp);
+    c.addEventListener('pointermove', e => {
+        if (over) return;
+        const r = c.getBoundingClientRect();
+        player.x = (e.clientX - r.left) * (W / r.width) - PW/2;
+        if (player.x < 0) player.x = 0;
+        if (player.x > W - PW) player.x = W - PW;
+    });
+
+    function reset() {
+        player = { x: W/2 - PW/2, y: H - 90, vy: JUMP };
+        platforms = [];
+        camera = 0; score = 0; over = false; keys = { l:false, r:false };
+        for (let i = 0; i < 9; i++) platforms.push({
+            x: Math.random() * (W - PLW), y: H - 40 - i * 55, w: PLW, h: PLH, bonus: Math.random() < 0.15
+        });
+        scoreEl.textContent = 'Высота: 0';
+    }
+    function genPlatforms() {
+        let top = Math.min(...platforms.map(p => p.y));
+        while (top > camera - 100) {
+            top -= 50 + Math.random() * 35;
+            platforms.push({ x: Math.random() * (W - PLW), y: top, w: PLW, h: PLH, bonus: Math.random() < 0.18 });
+        }
+        platforms = platforms.filter(p => p.y < camera + H + 80);
+    }
+    function loop() {
+        if (over) { draw(); return; }
+        if (keys.l) player.x -= 5.2;
+        if (keys.r) player.x += 5.2;
+        if (player.x < -PW) player.x = W;
+        if (player.x > W) player.x = -PW;
+        player.vy += G; player.y += player.vy;
+        if (player.vy > 0) {
+            for (const p of platforms) {
+                if (player.x + PW > p.x && player.x < p.x + p.w &&
+                    player.y + PH >= p.y && player.y + PH <= p.y + p.h + 12) {
+                    player.vy = JUMP * (p.bonus ? 1.35 : 1);
+                    beep(p.bonus ? 900 : 560, 0.06, 'sine', 0.04);
+                    break;
+                }
+            }
+        }
+        if (player.y < camera + H * 0.42) camera = player.y - H * 0.42;
+        const height = Math.max(0, Math.round((H - 90 - player.y) / 10));
+        if (height > score) { score = height; scoreEl.textContent = 'Высота: ' + score; }
+        if (player.y > camera + H + 60) {
+            over = true;
+            recordHi('doodle', score, false);
+            bestEl.textContent = 'Рекорд: ' + (stats.hi.doodle || score);
+            beep(150, 0.3, 'sawtooth', 0.08);
+        }
+        genPlatforms(); draw();
+    }
+    function draw() {
+        ctx.fillStyle = '#eefaff'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(79,195,247,.25)';
+        for (let i = 0; i < 6; i++) {
+            const y = ((i * 90 - camera * 0.35) % (H + 100) + H + 100) % (H + 100) - 50;
+            ctx.beginPath(); ctx.ellipse(60 + i * 55, y, 34, 20, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        for (const p of platforms) {
+            const y = p.y - camera;
+            if (y < -30 || y > H + 30) continue;
+            ctx.fillStyle = p.bonus ? '#ffd23f' : '#3ddbb0';
+            ctx.beginPath(); ctx.roundRect(p.x, y, p.w, p.h, 6); ctx.fill();
+            ctx.strokeStyle = '#1d1b4d'; ctx.lineWidth = 2.5; ctx.stroke();
+        }
+        ctx.font = (PW - 4) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🦘', player.x + PW/2, player.y - camera + PH/2);
+        if (over) {
+            ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, H/2 - 44, W, 88);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif';
+            ctx.fillText('Упал!', W/2, H/2 - 6);
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText('Высота: ' + score + ' · клик — заново', W/2, H/2 + 22);
+        }
+    }
+    c.addEventListener('pointerdown', () => { if (over) reset(); });
+    reset();
+    stop = rafLoop(loop);
+    return () => {
+        stop();
+        document.removeEventListener('keydown', keyFn);
+        document.removeEventListener('keyup', keyUp);
+    };
+}
+
+/* =====================================================================
+   ТЕТРИС — новая фигура в том же столбце
+   ===================================================================== */
+function mountTetris(host) {
+    const COLS = 10, ROWS = 20, CELL = 24;
+    const W = COLS * CELL, H = ROWS * CELL;
+    const PIECES = [
+        { c:'#4fc3f7', s:[[1,1,1,1]] }, { c:'#ffd23f', s:[[1,1],[1,1]] },
+        { c:'#c08bff', s:[[0,1,0],[1,1,1]] }, { c:'#3ddbb0', s:[[0,1,1],[1,1,0]] },
+        { c:'#ff6b6b', s:[[1,1,0],[0,1,1]] }, { c:'#ffb26b', s:[[1,0,0],[1,1,1]] },
+        { c:'#ff7ab8', s:[[0,0,1],[1,1,1]] }
+    ];
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H; c.className = 'g-canvas'; c.style.maxWidth = W + 'px';
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','Очки: 0');
+    const bestEl  = el('div','g-sub','Рекорд: ' + (stats.hi.tetris || 0));
+    head.append(scoreEl, bestEl);
+    const dpad = el('div','dpad');
+    const mk = (txt, fn) => { const b = el('button', null, txt); b.type='button'; b.onclick = fn; return b; };
+    dpad.append(el('span','sp'), mk('↻', () => rotate()), el('span','sp'),
+                mk('←', () => move(-1)), mk('↓', () => softDrop()), mk('→', () => move(1)));
+    host.append(head, c, dpad);
+    const ctx = c.getContext('2d');
+
+    let board, cur, nextPiece, score, lines, level, over, dropAcc, dropInt, stop, busy, flashRows;
+
+    function newPiece() {
+        const p = PIECES[Math.floor(Math.random() * PIECES.length)];
+        const shape = p.s.map(row => row.slice());
+        return { shape, color: p.c, r: 0, c: Math.floor((COLS - shape[0].length) / 2) };
+    }
+    function reset() {
+        board = Array.from({length: ROWS}, () => Array(COLS).fill(null));
+        cur = newPiece(); nextPiece = newPiece();
+        score = 0; lines = 0; level = 1;
+        over = false; busy = false; flashRows = null;
+        dropAcc = 0; dropInt = 620;
+        updateHud(); draw();
+    }
+    function updateHud() {
+        scoreEl.textContent = 'Очки: ' + score;
+        bestEl.textContent = 'Рекорд: ' + (stats.hi.tetris || 0);
+    }
+    function collide(shape, r0, c0) {
+        for (let r = 0; r < shape.length; r++) for (let cc = 0; cc < shape[r].length; cc++) {
+            if (!shape[r][cc]) continue;
+            const R = r0 + r, C = c0 + cc;
+            if (R >= ROWS || C < 0 || C >= COLS) return true;
+            if (R >= 0 && board[R][C]) return true;
+        }
+        return false;
+    }
+    function move(dc) { if (over || busy) return; if (!collide(cur.shape, cur.r, cur.c + dc)) cur.c += dc; draw(); }
+    function rotate() {
+        if (over || busy) return;
+        const s = cur.shape;
+        const rot = s[0].map((_, i) => s.map(row => row[i]).reverse());
+        for (const kick of [0, -1, 1, -2, 2]) {
+            if (!collide(rot, cur.r, cur.c + kick)) { cur.shape = rot; cur.c += kick; beep(600, 0.04, 'sine', 0.03); break; }
+        }
+        draw();
+    }
+    function softDrop() {
+        if (over || busy) return;
+        if (!collide(cur.shape, cur.r + 1, cur.c)) { cur.r++; score += 1; updateHud(); }
+        else lockPiece();
+        draw();
+    }
+    function hardDrop() { if (over || busy) return; while (!collide(cur.shape, cur.r + 1, cur.c)) { cur.r++; score += 2; } lockPiece(); }
+
+    function spawnNext() {
+        const oldC = cur.c;   // сохранить X позицию
+        cur = nextPiece;
+        cur.r = 0;
+        cur.c = Math.max(0, Math.min(COLS - cur.shape[0].length, oldC));
+        nextPiece = newPiece();
+        if (collide(cur.shape, cur.r, cur.c)) {
+            // Попробуем найти подходящий столбец
+            let ok = false;
+            for (let cc = 0; cc <= COLS - cur.shape[0].length; cc++) {
+                if (!collide(cur.shape, 0, cc)) { cur.c = cc; cur.r = 0; ok = true; break; }
+            }
+            if (!ok) {
+                over = true;
+                recordHi('tetris', score, false);
+                bestEl.textContent = 'Рекорд: ' + (stats.hi.tetris || score);
+                beep(140, 0.4, 'sawtooth', 0.09);
+            }
+        }
+        updateHud(); draw();
+    }
+    function lockPiece() {
+        if (busy) return;
+        for (let r = 0; r < cur.shape.length; r++) for (let cc = 0; cc < cur.shape[r].length; cc++) {
+            if (!cur.shape[r][cc]) continue;
+            const R = cur.r + r, C = cur.c + cc;
+            if (R >= 0 && R < ROWS) board[R][C] = cur.color;
+        }
+        const full = [];
+        for (let r = 0; r < ROWS; r++) if (board[r].every(v => v)) full.push(r);
+        if (full.length) {
+            flashRows = full; busy = true;
+            beep(880, 0.09, 'sine', 0.06);
+            setTimeout(() => beep(1180, 0.13, 'sine', 0.06), 90);
+            draw();
+            setTimeout(() => {
+                const set = new Set(full);
+                board = board.filter((_, r) => !set.has(r));
+                while (board.length < ROWS) board.unshift(Array(COLS).fill(null));
+                const cleared = full.length;
+                score += [0, 100, 300, 500, 800][cleared] * level;
+                lines += cleared;
+                level = 1 + Math.floor(lines / 10);
+                dropInt = Math.max(110, 620 - (level - 1) * 55);
+                flashRows = null; busy = false;
+                spawnNext();
+            }, 190);
+            return;
+        }
+        spawnNext();
+    }
+    function draw() {
+        ctx.fillStyle = '#0f0e22'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
+        for (let i = 1; i < COLS; i++) { ctx.beginPath(); ctx.moveTo(i*CELL,0); ctx.lineTo(i*CELL,H); ctx.stroke(); }
+        for (let i = 1; i < ROWS; i++) { ctx.beginPath(); ctx.moveTo(0,i*CELL); ctx.lineTo(W,i*CELL); ctx.stroke(); }
+        const cell = (x, y, col) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(x*CELL + 1, y*CELL + 1, CELL - 2, CELL - 2);
+            ctx.fillStyle = 'rgba(255,255,255,.22)';
+            ctx.fillRect(x*CELL + 3, y*CELL + 3, CELL - 6, 4);
+        };
+        for (let r = 0; r < ROWS; r++) for (let cc = 0; cc < COLS; cc++)
+            if (board[r][cc]) cell(cc, r, board[r][cc]);
+        if (!over && cur && !flashRows) {
+            for (let r = 0; r < cur.shape.length; r++) for (let cc = 0; cc < cur.shape[r].length; cc++)
+                if (cur.shape[r][cc] && cur.r + r >= 0) cell(cur.c + cc, cur.r + r, cur.color);
+        }
+        if (flashRows) {
+            ctx.fillStyle = 'rgba(255,255,255,.88)';
+            for (const r of flashRows) ctx.fillRect(0, r*CELL, W, CELL);
+        }
+        if (over) {
+            ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(0, H/2 - 50, W, 100);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Игра окончена', W/2, H/2 - 10);
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText('Очки: ' + score, W/2, H/2 + 16);
+            ctx.fillText('Клик — заново', W/2, H/2 + 38);
+        }
+    }
+    const keyFn = e => {
+        if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)) e.preventDefault();
+        if (over || busy) return;
+        if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') move(-1);
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') move(1);
+        if (e.key === 'ArrowDown'  || e.key === 's' || e.key === 'S') softDrop();
+        if (e.key === 'ArrowUp'    || e.key === 'w' || e.key === 'W') rotate();
+        if (e.key === ' ') hardDrop();
+    };
+    document.addEventListener('keydown', keyFn);
+    c.addEventListener('pointerdown', () => { if (over) reset(); });
+    reset();
+    stop = rafLoop((t, dt) => {
+        if (over || busy) return;
+        dropAcc += dt;
+        if (dropAcc >= dropInt) {
+            dropAcc = 0;
+            if (!collide(cur.shape, cur.r + 1, cur.c)) cur.r++;
+            else lockPiece();
+            draw();
+        }
+    });
+    return () => { stop(); document.removeEventListener('keydown', keyFn); };
+}
+
+/* =====================================================================
+   FLAPPY BIRD — птица смотрит влево
+   ===================================================================== */
+function mountFlappy(host) {
+    const W = 340, H = 480;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H; c.className = 'g-canvas'; c.style.maxWidth = W + 'px';
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','Очки: 0');
+    const bestEl  = el('div','g-sub','Рекорд: ' + (stats.hi.flappy || 0));
+    head.append(scoreEl, bestEl);
+    host.append(head, c);
+
+    const ctx = c.getContext('2d');
+    const G = 0.42, FLAP = -6.8, PIPE_W = 52, GAP = 132, SPEED = 2.2, GROUND = 70;
+    let bird, pipes, score, over, started, spawnTimer, stop;
+
+    function reset() {
+        bird = { x: 80, y: H/2 - 30, vy: 0, r: 14 };
+        pipes = []; score = 0; over = false; started = false; spawnTimer = 0;
+        scoreEl.textContent = 'Очки: 0';
+    }
+    function spawnPipe() {
+        const top = 40 + Math.random() * (H - GROUND - GAP - 80);
+        pipes.push({ x: W + 20, top, passed: false });
+    }
+    function flap() {
+        if (over) { reset(); return; }
+        if (!started) started = true;
+        bird.vy = FLAP;
+        beep(520, 0.05, 'sine', 0.04);
+    }
+    c.addEventListener('pointerdown', e => { e.preventDefault(); flap(); });
+    const keyFn = e => {
+        if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); flap(); }
+    };
+    document.addEventListener('keydown', keyFn);
+
+    function loop(t, dt) {
+        const k = Math.min(2.2, dt / 16.67);
+        if (!over && started) {
+            bird.vy += G * k; bird.y += bird.vy * k;
+            spawnTimer += k;
+            if (spawnTimer > 95) { spawnTimer = 0; spawnPipe(); }
+            for (const p of pipes) p.x -= SPEED * k;
+            if (pipes.length && pipes[0].x + PIPE_W < -10) pipes.shift();
+            for (const p of pipes) {
+                if (!p.passed && p.x + PIPE_W < bird.x - bird.r) {
+                    p.passed = true; score++;
+                    scoreEl.textContent = 'Очки: ' + score;
+                    beep(820, 0.06, 'sine', 0.05);
+                }
+                const hitX = bird.x + bird.r > p.x && bird.x - bird.r < p.x + PIPE_W;
+                if (hitX && (bird.y - bird.r < p.top || bird.y + bird.r > p.top + GAP)) over = true;
+            }
+            if (bird.y + bird.r > H - GROUND || bird.y - bird.r < 0) over = true;
+            if (over) {
+                recordHi('flappy', score, false);
+                bestEl.textContent = 'Рекорд: ' + (stats.hi.flappy || 0);
+                beep(150, 0.35, 'sawtooth', 0.09);
+            }
+        }
+        draw();
+    }
+    function draw() {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#9be7ff'); g.addColorStop(1, '#eefaff');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = 'rgba(255,255,255,.7)';
+        for (let i = 0; i < 4; i++) {
+            const cx = ((i * 97 + (performance.now() / 90)) % (W + 100)) - 60;
+            const cy = 60 + i * 46;
+            ctx.beginPath(); ctx.ellipse(cx, cy, 36, 16, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        for (const p of pipes) {
+            ctx.fillStyle = '#3ddbb0'; ctx.strokeStyle = '#1d1b4d'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(p.x, 0, PIPE_W, p.top, 8); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(p.x, p.top + GAP, PIPE_W, H - GROUND - (p.top + GAP), 8); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#b8e986'; ctx.fillRect(0, H - GROUND, W, GROUND);
+        ctx.fillStyle = '#8bc34a'; ctx.fillRect(0, H - GROUND, W, 12);
+        ctx.strokeStyle = '#1d1b4d'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, H - GROUND); ctx.lineTo(W, H - GROUND); ctx.stroke();
+
+        ctx.save();
+        ctx.translate(bird.x, bird.y);
+        ctx.scale(-1, 1);
+        ctx.rotate(Math.max(-0.5, Math.min(0.9, bird.vy / 14)));
+        ctx.font = '34px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🐤', 0, 0);
+        ctx.restore();
+
+        if (!started && !over) {
+            ctx.fillStyle = 'rgba(0,0,0,.55)';
+            ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Нажми, чтобы лететь', W/2, H/2 + 90);
+        }
+        if (over) {
+            ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, H/2 - 50, W, 100);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Игра окончена', W/2, H/2 - 12);
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('Очки: ' + score + ' · нажми — заново', W/2, H/2 + 18);
+        }
+    }
+    reset();
+    stop = rafLoop(loop);
+    return () => { stop(); document.removeEventListener('keydown', keyFn); };
+}
+
+/* =====================================================================
+   ДИНОЗАВРИК — только прыжок, кактусы группами на одной Y
+   ===================================================================== */
+function mountDino(host) {
+    const W = 480, H = 260;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H; c.className = 'g-canvas'; c.style.maxWidth = W + 'px';
+
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','Очки: 0');
+    const bestEl  = el('div','g-sub','Рекорд: ' + (stats.hi.dino || 0));
+    head.append(scoreEl, bestEl);
+
+    const controls = el('div');
+    controls.style.cssText = 'display:flex;gap:10px;justify-content:center;margin-top:12px;';
+    const btnJump = el('button','btn small','⬆ Прыжок'); btnJump.type = 'button';
+    controls.append(btnJump);
+
+    host.append(head, c, controls);
+
+    const ctx = c.getContext('2d');
+    const GROUND_Y = H - 40;
+    const GRAV = 0.9;
+    const DINO_H = 40;
+    const DINO_W = 40;
+    let dino, obstacles, speed, score, over, started, spawnTimer, stop, groundOffset;
+
+    function reset() {
+        dino = { x: 60, y: GROUND_Y - DINO_H, vy: 0, jumping: false };
+        obstacles = [];
+        speed = 4.5; score = 0; over = false; started = false;
+        spawnTimer = 60; groundOffset = 0;
+        scoreEl.textContent = 'Очки: 0';
+    }
+
+    function spawnObstacle() {
+        const groupSize = 1 + Math.floor(Math.random() * 3);
+        const h = 30 + Math.random() * 20;
+        const yPos = GROUND_Y - h;
+        const baseW = 22;
+        const gap = 4;
+        const startX = W + 20;
+        for (let i = 0; i < groupSize; i++) {
+            obstacles.push({
+                x: startX + i * (baseW + gap),
+                y: yPos,
+                w: baseW,
+                h: h
+            });
+        }
+    }
+
+    function jump() {
+        if (over) { reset(); return; }
+        started = true;
+        if (!dino.jumping) {
+            dino.vy = -14;
+            dino.jumping = true;
+            beep(600, 0.06, 'square', 0.05);
+        }
+    }
+    c.addEventListener('pointerdown', () => { if (over) { reset(); return; } jump(); });
+    const keyFn = e => {
+        if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); jump(); }
+    };
+    document.addEventListener('keydown', keyFn);
+    btnJump.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+
+    function loop(t, dt) {
+        const k = Math.min(2.5, dt / 16.67);
+        if (started && !over) {
+            dino.vy += GRAV * k;
+            dino.y += dino.vy * k;
+            const floorY = GROUND_Y - DINO_H;
+            if (dino.y >= floorY) { dino.y = floorY; dino.vy = 0; dino.jumping = false; }
+
+            for (const o of obstacles) o.x -= speed * k;
+            obstacles = obstacles.filter(o => o.x > -60);
+
+            spawnTimer -= k;
+            if (spawnTimer <= 0) { spawnObstacle(); spawnTimer = 60 + Math.random() * 55; }
+
+            groundOffset = (groundOffset + speed * k) % 40;
+            score = Math.floor(score + speed * k / 10);
+            scoreEl.textContent = 'Очки: ' + score;
+
+            for (const o of obstacles) {
+                if (dino.x + DINO_W - 10 > o.x && dino.x + 10 < o.x + o.w &&
+                    dino.y + DINO_H - 8 > o.y && dino.y + 8 < o.y + o.h) {
+                    over = true;
+                    beep(150, 0.35, 'sawtooth', 0.09);
+                    recordHi('dino', score, false);
+                    bestEl.textContent = 'Рекорд: ' + (stats.hi.dino || 0);
+                    break;
+                }
+            }
+            speed = Math.min(12, 4.5 + score / 150);
+        }
+        draw();
+    }
+
+    function draw() {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#eefaff'); g.addColorStop(1, '#ffffff');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#d9c9a3'; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+        ctx.strokeStyle = '#8b7355'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y); ctx.stroke();
+
+        ctx.fillStyle = '#8b7355';
+        for (let x = -groundOffset; x < W; x += 40) {
+            ctx.fillRect(x, GROUND_Y + 8, 12, 2);
+            ctx.fillRect(x + 20, GROUND_Y + 16, 8, 2);
+        }
+
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (const o of obstacles) {
+            ctx.font = '34px serif';
+            ctx.fillText('🌵', o.x + o.w/2, o.y + o.h/2);
+        }
+
+        ctx.font = '36px serif';
+        ctx.fillText('🦖', dino.x + DINO_W/2, dino.y + DINO_H/2);
+
+        if (!started && !over) {
+            ctx.fillStyle = 'rgba(0,0,0,.55)';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.fillText('Нажми, чтобы начать', W/2, H/2 - 20);
+        }
+        if (over) {
+            ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, H/2 - 40, W, 80);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif';
+            ctx.fillText('Игра окончена', W/2, H/2 - 8);
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText('Очки: ' + score + ' · нажми — заново', W/2, H/2 + 20);
+        }
+    }
+    reset();
+    stop = rafLoop(loop);
+    return () => { stop(); document.removeEventListener('keydown', keyFn); };
+}
+
+/* =====================================================================
+   ПИНГ-ПОНГ — P1: W/S или тап слева, P2: стрелки или тап справа
+   ===================================================================== */
+function mountPong(host) {
+    const W = 420, H = 280;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H; c.className = 'g-canvas'; c.style.maxWidth = W + 'px';
+    const head = el('div','g-head');
+    const scoreEl = el('div','g-score','0 : 0');
+    const bestEl  = el('div','g-sub','Первый до 7');
+    head.append(scoreEl, bestEl);
+    host.append(head, c);
+
+    const ctx = c.getContext('2d');
+    const PH = 64, PW = 10, M = 14, BR = 7;
+    let mode = null, lp, rp, ball, s1, s2, over, serving, stop, keys;
+    const pointers = new Map();
+
+    function resetMatch(m) {
+        mode = m; s1 = 0; s2 = 0; over = false; serving = true;
+        lp = { y: H/2 - PH/2 }; rp = { y: H/2 - PH/2 };
+        keys = { w:false, s:false, up:false, down:false };
+        pointers.clear();
+        resetBall(1); updateScore();
+    }
+    function resetBall(dir) {
+        ball = { x: W/2, y: H/2, vx: 4.2 * dir, vy: (Math.random()*2 - 1) * 2.2, speed: 4.2 };
+        serving = true;
+        setTimeout(() => { serving = false; }, 550);
+    }
+    function updateScore() { scoreEl.textContent = s1 + ' : ' + s2; }
+    function scorePop() { popEl(scoreEl); }
+    function checkEnd(dir) {
+        beep(dir > 0 ? 820 : 220, 0.18, 'sine', 0.07);
+        if (s1 >= 7 || s2 >= 7) {
+            over = true;
+            const p1Win = s1 >= 7;
+            if (mode === 'bot') { if (p1Win) stats.pong.botWins++; else stats.pong.botLosses++; }
+            else { if (p1Win) stats.pong.p1++; else stats.pong.p2++; }
+            persist();
+            toast(p1Win ? (mode === 'bot' ? '🎉 Ты победил бота!' : '🎉 Победил игрок 1!') : (mode === 'bot' ? '🤖 Бот победил' : '🎉 Победил игрок 2!'));
+            return;
+        }
+        resetBall(dir > 0 ? -1 : 1);
+    }
+    function loop(t, dt) {
+        const k = Math.min(2, dt / 16.67);
+        if (mode && !over) {
+            if (keys.w) lp.y -= 6*k;
+            if (keys.s) lp.y += 6*k;
+            if (keys.up) rp.y -= 6*k;
+            if (keys.down) rp.y += 6*k;
+            if (mode === 'bot') {
+                const target = ball.y - PH/2;
+                rp.y += Math.max(-4.4*k, Math.min(4.4*k, target - rp.y));
+            }
+            lp.y = Math.max(0, Math.min(H - PH, lp.y));
+            rp.y = Math.max(0, Math.min(H - PH, rp.y));
+            if (!serving) {
+                ball.x += ball.vx * k; ball.y += ball.vy * k;
+                if (ball.y - BR < 0) { ball.y = BR; ball.vy = Math.abs(ball.vy); }
+                if (ball.y + BR > H) { ball.y = H - BR; ball.vy = -Math.abs(ball.vy); }
+                if (ball.x - BR < M + PW && ball.x + BR > M &&
+                    ball.y > lp.y && ball.y < lp.y + PH && ball.vx < 0) {
+                    const rel = (ball.y - (lp.y + PH/2)) / (PH/2);
+                    ball.speed = Math.min(9.5, ball.speed + 0.28);
+                    const ang = rel * 0.9;
+                    ball.vx = Math.cos(ang) * ball.speed;
+                    ball.vy = Math.sin(ang) * ball.speed;
+                    ball.x = M + PW + BR;
+                    beep(440, 0.05, 'square', 0.05);
+                }
+                if (ball.x + BR > W - M - PW && ball.x - BR < W - M &&
+                    ball.y > rp.y && ball.y < rp.y + PH && ball.vx > 0) {
+                    const rel = (ball.y - (rp.y + PH/2)) / (PH/2);
+                    ball.speed = Math.min(9.5, ball.speed + 0.28);
+                    const ang = rel * 0.9;
+                    ball.vx = -Math.cos(ang) * ball.speed;
+                    ball.vy = Math.sin(ang) * ball.speed;
+                    ball.x = W - M - PW - BR;
+                    beep(440, 0.05, 'square', 0.05);
+                }
+                if (ball.x + BR < 0) { s2++; updateScore(); scorePop(); checkEnd(-1); }
+                if (ball.x - BR > W) { s1++; updateScore(); scorePop(); checkEnd(1); }
+            }
+        }
+        draw();
+    }
+    function draw() {
+        ctx.fillStyle = '#0f0e22'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.setLineDash([8, 10]);
+        ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#3ddbb0'; ctx.fillRect(M, lp.y, PW, PH);
+        ctx.fillStyle = '#ff7ab8'; ctx.fillRect(W - M - PW, rp.y, PW, PH);
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, BR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(s1, W/2 - 44, 40);
+        ctx.fillText(s2, W/2 + 44, 40);
+        if (!mode) {
+            ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('Выбери режим', W/2, H/2 - 10);
+        }
+        if (over) {
+            ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, H/2 - 46, W, 92);
+            ctx.fillStyle = '#ffd23f'; ctx.font = 'bold 22px sans-serif';
+            ctx.fillText('Матч окончен', W/2, H/2 - 8);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif';
+            ctx.fillText('Нажми «Заново»', W/2, H/2 + 20);
+        }
+    }
+    function setPaddle(clientY, side) {
+        const r = c.getBoundingClientRect();
+        const y = (clientY - r.top) * (H / r.height) - PH/2;
+        if (side === 'l') lp.y = Math.max(0, Math.min(H - PH, y));
+        else rp.y = Math.max(0, Math.min(H - PH, y));
+    }
+    c.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        const r = c.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const side = x < r.width / 2 ? 'l' : 'r';
+        if (side === 'r' && mode === 'bot') return;
+        pointers.set(e.pointerId, side);
+        setPaddle(e.clientY, side);
+        try { c.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    c.addEventListener('pointermove', e => {
+        const side = pointers.get(e.pointerId);
+        if (!side) return;
+        if (side === 'r' && mode === 'bot') return;
+        e.preventDefault();
+        setPaddle(e.clientY, side);
+    });
+    const releaseP = e => { pointers.delete(e.pointerId); };
+    c.addEventListener('pointerup', releaseP);
+    c.addEventListener('pointercancel', releaseP);
+    c.addEventListener('pointerleave', releaseP);
+
+    const keyFn = e => {
+        if (!keys) return;
+        if (['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)) e.preventDefault();
+        if (e.key === 'w' || e.key === 'W') keys.w = true;
+        if (e.key === 's' || e.key === 'S') keys.s = true;
+        if (e.key === 'ArrowUp') keys.up = true;
+        if (e.key === 'ArrowDown') keys.down = true;
+    };
+    const keyUpFn = e => {
+        if (!keys) return;
+        if (e.key === 'w' || e.key === 'W') keys.w = false;
+        if (e.key === 's' || e.key === 'S') keys.s = false;
+        if (e.key === 'ArrowUp') keys.up = false;
+        if (e.key === 'ArrowDown') keys.down = false;
+    };
+    document.addEventListener('keydown', keyFn);
+    document.addEventListener('keyup', keyUpFn);
+
+    const controls = el('div');
+    controls.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;';
+    const bBot = el('button','btn small','🤖 Против бота');
+    const b2p  = el('button','btn small','👥 Два игрока');
+    const bAgain = el('button','btn small','Заново');
+    [bBot, b2p, bAgain].forEach(b => b.type = 'button');
+    bBot.onclick = () => resetMatch('bot');
+    b2p.onclick  = () => resetMatch('pvp');
+    bAgain.onclick = () => { if (mode) resetMatch(mode); };
+    controls.append(bBot, b2p, bAgain);
+    host.appendChild(controls);
+
+    resetMatch(null);
+    stop = rafLoop(loop);
+    return () => {
+        stop();
+        document.removeEventListener('keydown', keyFn);
+        document.removeEventListener('keyup', keyUpFn);
+    };
+}
+
+/* =====================================================================
+   ПРИВЯЗКА ИГР
+   ===================================================================== */
+const MOUNTS = {
+    ttt: mountTTT, snake: mountSnake, mines: mountMines, breakout: mountBreakout,
+    memory: mountMemory, simon: mountSimon, g2048: mount2048, fifteen: mountFifteen,
+    puzzle: mountPuzzle, water: mountWater, block: mountBlock, react: mountReact,
+    onet: mountOnet, hangman: mountHangman, word: mountWord, doodle: mountDoodle,
+    tetris: mountTetris, flappy: mountFlappy, dino: mountDino, pong: mountPong
+};
+GAMES.forEach(g => { g.mount = MOUNTS[g.id]; });
+
+/* =====================================================================
+   РИСОВАНИЕ
+   ===================================================================== */
+const drawState = {
+    view: 'menu',
+    paint: { tool: 'pencil', color: '#1d1b4d', size: 4, drawing: false, snapshot: null, startPt: null, initialized: false, undo: [], lastPt: null },
+    theme: { score: 0, prompt: '', drawing: false, lastPt: null, color: '#1d1b4d', size: 6, eraser: false, initialized: false },
+    erase: { won: false, initialPixels: 0, erasing: false, lastPt: null, initialized: false, measure: null, drawBg: null, drawExtras: null }
+};
+
+const PAINT_COLORS = ['#1d1b4d','#ff6b6b','#ffd23f','#3ddbb0','#4fc3f7','#c08bff','#ff7ab8','#ffb26b','#b8e986','#ffffff','#8b7355','#666666'];
+
+const THEME_PROMPTS = ['Кот','Дом','Солнце','Дерево','Ракета','Цветок','Рыба','Гриб','Снеговик','Машина','Птица','Звезда','Радуга','Торт','Чашка'];
+
+function showDrawView(name) {
+    drawState.view = name;
+    $('#drawMenu').hidden = name !== 'menu';
+    $('#drawPaint').hidden = name !== 'paint';
+    $('#drawThemeView').hidden = name !== 'theme';
+    $('#drawEraseView').hidden = name !== 'erase';
+    const titles = { menu: '👀 Рисование', paint: '🎨 Обычное рисование', theme: '✏️ Нарисуй предмет', erase: '🧽 Сотри лишнее' };
+    $('#drawTitle').textContent = titles[name] || '👀 Рисование';
+    if (name === 'paint') { if (!drawState.paint.initialized) initPaintView(); else clearPaint(); }
+    if (name === 'theme') { if (!drawState.theme.initialized) initThemeView(); else nextThemePrompt(); }
+    if (name === 'erase') { if (!drawState.erase.initialized) initEraseView(); else startEraseGame(); }
+}
+
+/* ---------- Обычное рисование ---------- */
+function initPaintView() {
+    drawState.paint.initialized = true;
+    const canvas = $('#paintCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const tb = $('#paintToolbar');
+    tb.innerHTML = '';
+
+    const tools = [
+        ['pencil','✏️','Карандаш'], ['brush','🖌️','Кисть'], ['eraser','🧽','Ластик'],
+        ['line','╱','Линия'], ['rect','▭','Прямоугольник'], ['ellipse','◯','Эллипс'],
+        ['fill','🪣','Заливка'], ['picker','🎯','Пипетка']
+    ];
+    tools.forEach(([id, icon, title]) => {
+        const b = el('button','paint-tool', icon); b.type = 'button'; b.title = title;
+        if (id === drawState.paint.tool) b.classList.add('sel');
+        b.onclick = () => {
+            drawState.paint.tool = id;
+            $$('#paintToolbar .paint-tool').forEach(x => x.classList.remove('sel'));
+            b.classList.add('sel');
+        };
+        tb.appendChild(b);
+    });
+
+    const palette = el('div','paint-colors');
+    PAINT_COLORS.forEach(c => {
+        const b = el('button','paint-color'); b.type = 'button'; b.style.background = c;
+        if (c === drawState.paint.color) b.classList.add('sel');
+        b.onclick = () => {
+            drawState.paint.color = c;
+            $$('#paintToolbar .paint-color').forEach(x => x.classList.remove('sel'));
+            b.classList.add('sel');
+        };
+        palette.appendChild(b);
+    });
+    tb.appendChild(palette);
+
+    const size = el('input'); size.type = 'range'; size.min = 1; size.max = 40; size.value = drawState.paint.size;
+    size.className = 'paint-size'; size.oninput = () => { drawState.paint.size = Number(size.value); };
+    tb.appendChild(size);
+
+    const clearBtn = el('button','paint-tool','🗑'); clearBtn.type = 'button'; clearBtn.title = 'Очистить';
+    clearBtn.onclick = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); drawState.paint.undo = []; };
+    const undoBtn = el('button','paint-tool','↶'); undoBtn.type = 'button'; undoBtn.title = 'Отменить';
+    undoBtn.onclick = () => { if (drawState.paint.undo.length) ctx.putImageData(drawState.paint.undo.pop(), 0, 0); };
+    tb.append(clearBtn, undoBtn);
+
+    function pos(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+    }
+    function saveUndo() {
+        try {
+            const snap = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            drawState.paint.undo.push(snap);
+            if (drawState.paint.undo.length > 15) drawState.paint.undo.shift();
+        } catch (e) {}
+    }
+    function floodFill(x, y) {
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = img.data;
+        const w = canvas.width, h = canvas.height;
+        const startX = Math.floor(x), startY = Math.floor(y);
+        if (startX < 0 || startX >= w || startY < 0 || startY >= h) return;
+        const startIdx = (startY * w + startX) * 4;
+        const target = [data[startIdx], data[startIdx+1], data[startIdx+2], data[startIdx+3]];
+        const hex = drawState.paint.color.replace('#','');
+        const fr = parseInt(hex.slice(0,2),16), fg = parseInt(hex.slice(2,4),16), fb = parseInt(hex.slice(4,6),16);
+        if (target[0] === fr && target[1] === fg && target[2] === fb && target[3] === 255) return;
+        const stack = [[startX, startY]];
+        while (stack.length) {
+            const [px, py] = stack.pop();
+            if (px < 0 || px >= w || py < 0 || py >= h) continue;
+            const idx = (py * w + px) * 4;
+            if (data[idx] !== target[0] || data[idx+1] !== target[1] || data[idx+2] !== target[2] || data[idx+3] !== target[3]) continue;
+            data[idx] = fr; data[idx+1] = fg; data[idx+2] = fb; data[idx+3] = 255;
+            stack.push([px+1, py], [px-1, py], [px, py+1], [px, py-1]);
+        }
+        ctx.putImageData(img, 0, 0);
+    }
+    function drawShape(a, b) {
+        ctx.strokeStyle = drawState.paint.color;
+        ctx.lineWidth = drawState.paint.size;
+        ctx.beginPath();
+        if (drawState.paint.tool === 'line') { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
+        else if (drawState.paint.tool === 'rect') { ctx.rect(a.x, a.y, b.x - a.x, b.y - a.y); }
+        else if (drawState.paint.tool === 'ellipse') {
+            const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+            const rx = Math.abs(b.x - a.x) / 2, ry = Math.abs(b.y - a.y) / 2;
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        }
+        ctx.stroke();
+    }
+    canvas.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        saveUndo();
+        const p = pos(e);
+        drawState.paint.lastPt = p;
+        drawState.paint.startPt = p;
+        drawState.paint.drawing = true;
+        const tool = drawState.paint.tool;
+        if (tool === 'fill') { floodFill(p.x, p.y); drawState.paint.drawing = false; return; }
+        if (tool === 'picker') {
+            try {
+                const d = ctx.getImageData(Math.floor(p.x), Math.floor(p.y), 1, 1).data;
+                drawState.paint.color = '#' + [d[0],d[1],d[2]].map(v => v.toString(16).padStart(2,'0')).join('');
+            } catch (err) {}
+            drawState.paint.drawing = false;
+            return;
+        }
+        if (tool === 'line' || tool === 'rect' || tool === 'ellipse') {
+            try { drawState.paint.snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height); } catch (e) {}
+        } else {
+            ctx.beginPath();
+            ctx.fillStyle = (tool === 'eraser') ? '#ffffff' : drawState.paint.color;
+            ctx.arc(p.x, p.y, drawState.paint.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    });
+    canvas.addEventListener('pointermove', e => {
+        if (!drawState.paint.drawing) return;
+        e.preventDefault();
+        const p = pos(e);
+        const tool = drawState.paint.tool;
+        if (tool === 'line' || tool === 'rect' || tool === 'ellipse') {
+            if (drawState.paint.snapshot) ctx.putImageData(drawState.paint.snapshot, 0, 0);
+            drawShape(drawState.paint.startPt, p);
+        } else {
+            ctx.beginPath();
+            ctx.strokeStyle = (tool === 'eraser') ? '#ffffff' : drawState.paint.color;
+            ctx.lineWidth = drawState.paint.size;
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.moveTo(drawState.paint.lastPt.x, drawState.paint.lastPt.y);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            drawState.paint.lastPt = p;
+        }
+    });
+    const stopPaint = () => { drawState.paint.drawing = false; drawState.paint.snapshot = null; };
+    canvas.addEventListener('pointerup', stopPaint);
+    canvas.addEventListener('pointercancel', stopPaint);
+    canvas.addEventListener('pointerleave', () => { if (!canvas.hasPointerCapture) stopPaint(); });
+}
+
+function clearPaint() {
+    const canvas = $('#paintCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawState.paint.undo = [];
+}
+
+/* ---------- Нарисуй предмет (с простым анализом) ---------- */
+function initThemeView() {
+    drawState.theme.initialized = true;
+    const canvas = $('#themeCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const tb = $('#themeToolbar');
+    tb.innerHTML = '';
+
+    const tools = [['brush','🖌️','Кисть'], ['eraser','🧽','Ластик']];
+    tools.forEach(([id, icon, title]) => {
+        const b = el('button','paint-tool', icon); b.type = 'button'; b.title = title;
+        if (id === 'brush') b.classList.add('sel');
+        b.onclick = () => {
+            drawState.theme.eraser = (id === 'eraser');
+            $$('#themeToolbar .paint-tool').forEach(x => x.classList.remove('sel'));
+            b.classList.add('sel');
+        };
+        tb.appendChild(b);
+    });
+
+    const palette = el('div','paint-colors');
+    PAINT_COLORS.slice(0, 10).forEach(c => {
+        const b = el('button','paint-color'); b.type = 'button'; b.style.background = c;
+        if (c === drawState.theme.color) b.classList.add('sel');
+        b.onclick = () => {
+            drawState.theme.color = c;
+            drawState.theme.eraser = false;
+            $$('#themeToolbar .paint-color').forEach(x => x.classList.remove('sel'));
+            b.classList.add('sel');
+            $$('#themeToolbar .paint-tool').forEach(x => x.classList.remove('sel'));
+            $$('#themeToolbar .paint-tool')[0].classList.add('sel');
+        };
+        palette.appendChild(b);
+    });
+    tb.appendChild(palette);
+
+    const size = el('input'); size.type = 'range'; size.min = 2; size.max = 40; size.value = drawState.theme.size;
+    size.className = 'paint-size'; size.oninput = () => { drawState.theme.size = Number(size.value); };
+    tb.appendChild(size);
+
+    function pos(e) {
+        const r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+    }
+
+    function analyzeDrawing() {
+        try {
+            const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = img.data;
+            let drawn = 0;
+            const colors = new Set();
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+                if (a < 30) continue;
+                if (r < 235 || g < 235 || b < 235) {
+                    drawn++;
+                    colors.add((r >> 5) + ',' + (g >> 5) + ',' + (b >> 5));
+                }
+            }
+            return { pct: drawn / (canvas.width * canvas.height), colors: colors.size };
+        } catch (e) { return { pct: 0, colors: 0 }; }
+    }
+
+    let lastAnalyze = 0;
+    function updateProgress() {
+        const now = performance.now();
+        if (now - lastAnalyze < 250) return;
+        lastAnalyze = now;
+        const a = analyzeDrawing();
+        const pct = Math.round(a.pct * 100);
+        $('#themePrompt').textContent = 'Нарисуй: ' + drawState.theme.prompt + '  (' + pct + '%)';
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        drawState.theme.drawing = true;
+        drawState.theme.lastPt = pos(e);
+        const p = drawState.theme.lastPt;
+        ctx.beginPath();
+        ctx.fillStyle = drawState.theme.eraser ? '#ffffff' : drawState.theme.color;
+        ctx.arc(p.x, p.y, drawState.theme.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    canvas.addEventListener('pointermove', e => {
+        if (!drawState.theme.drawing) return;
+        e.preventDefault();
+        const p = pos(e);
+        ctx.beginPath();
+        ctx.strokeStyle = drawState.theme.eraser ? '#ffffff' : drawState.theme.color;
+        ctx.lineWidth = drawState.theme.size;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.moveTo(drawState.theme.lastPt.x, drawState.theme.lastPt.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        drawState.theme.lastPt = p;
+        updateProgress();
+    });
+    const stop = () => { drawState.theme.drawing = false; updateProgress(); };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+    canvas.addEventListener('pointerleave', () => { if (!canvas.hasPointerCapture) stop(); });
+
+    $('#themeDone').onclick = () => {
+        const a = analyzeDrawing();
+        if (a.pct < 0.008) { toast('Нарисуй хоть что-нибудь! ✏️'); return; }
+        drawState.theme.score++;
+        beep(880, 0.12, 'sine', 0.07);
+        setTimeout(() => beep(1180, 0.16, 'sine', 0.07), 120);
+        let msg = '🎉 Молодец! ';
+        if (a.colors >= 3) msg += 'Отличная работа — столько цветов!';
+        else if (a.pct > 0.1) msg += 'Хорошая заливка!';
+        else msg += 'Нарисовал «' + drawState.theme.prompt + '»';
+        toast(msg);
+        setTimeout(nextThemePrompt, 500);
+    };
+    $('#themeSkip').onclick = () => nextThemePrompt();
+
+    nextThemePrompt();
+}
+
+function nextThemePrompt() {
+    drawState.theme.prompt = THEME_PROMPTS[Math.floor(Math.random() * THEME_PROMPTS.length)];
+    $('#themePrompt').textContent = 'Нарисуй: ' + drawState.theme.prompt;
+    const canvas = $('#themeCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    popEl($('#themePrompt'));
+}
+
+/* ---------- Сотри лишнее ---------- */
+function initEraseView() {
+    drawState.erase.initialized = true;
+    const bg = $('#eraseBg');
+    const fg = $('#eraseFg');
+    const bgCtx = bg.getContext('2d');
+    const fgCtx = fg.getContext('2d');
+
+    // НЕ ставим destination-out глобально — иначе стирается само рисование!
+
+    // Сцены: разнообразные варианты
+    function drawBg() {
+        bgCtx.clearRect(0, 0, bg.width, bg.height);
+        bgCtx.globalCompositeOperation = 'source-over';
+
+        const scene = Math.floor(Math.random() * 4);
+        const w = bg.width, h = bg.height;
+
+        if (scene === 0) {
+            // Небо + солнце + холмы + дерево
+            const g = bgCtx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#9be7ff');
+            g.addColorStop(1, '#eefaff');
+            bgCtx.fillStyle = g;
+            bgCtx.fillRect(0, 0, w, h);
+            bgCtx.fillStyle = '#ffd23f';
+            bgCtx.beginPath(); bgCtx.arc(w*0.8, h*0.2, 40, 0, Math.PI*2); bgCtx.fill();
+            bgCtx.fillStyle = '#b8e986';
+            bgCtx.beginPath(); bgCtx.ellipse(w*0.25, h*1.0, w*0.35, h*0.28, 0, 0, Math.PI*2); bgCtx.fill();
+            bgCtx.fillStyle = '#8bc34a';
+            bgCtx.beginPath(); bgCtx.ellipse(w*0.75, h*1.05, w*0.4, h*0.32, 0, 0, Math.PI*2); bgCtx.fill();
+            bgCtx.fillStyle = '#4a7c3f';
+            bgCtx.fillRect(w*0.47, h*0.7, 18, h*0.28);
+            bgCtx.fillStyle = '#3ddbb0';
+            bgCtx.beginPath(); bgCtx.arc(w*0.47 + 9, h*0.65, 50, 0, Math.PI*2); bgCtx.fill();
+        } else if (scene === 1) {
+            // Ночь + звёзды + луна
+            bgCtx.fillStyle = '#0a0a2a';
+            bgCtx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 30; i++) {
+                bgCtx.fillStyle = '#fff';
+                bgCtx.beginPath();
+                bgCtx.arc(Math.random()*w, Math.random()*h*0.7, 1 + Math.random()*2.5, 0, Math.PI*2);
+                bgCtx.fill();
+            }
+            bgCtx.fillStyle = '#fff3d6';
+            bgCtx.beginPath(); bgCtx.arc(w*0.75, h*0.25, 45, 0, Math.PI*2); bgCtx.fill();
+            bgCtx.fillStyle = '#0a0a2a';
+            bgCtx.beginPath(); bgCtx.arc(w*0.75 + 15, h*0.25 - 10, 42, 0, Math.PI*2); bgCtx.fill();
+            bgCtx.fillStyle = '#2a1e40';
+            bgCtx.fillRect(0, h*0.85, w, h*0.15);
+        } else if (scene === 2) {
+            // Пляж
+            bgCtx.fillStyle = '#9be7ff';
+            bgCtx.fillRect(0, 0, w, h*0.4);
+            bgCtx.fillStyle = '#4fc3f7';
+            bgCtx.fillRect(0, h*0.4, w, h*0.3);
+            bgCtx.fillStyle = '#ffe6a7';
+            bgCtx.fillRect(0, h*0.7, w, h*0.3);
+            bgCtx.fillStyle = '#ffd23f';
+            bgCtx.beginPath(); bgCtx.arc(w*0.15, h*0.15, 42, 0, Math.PI*2); bgCtx.fill();
+            // Пальма
+            bgCtx.fillStyle = '#8b7355';
+            bgCtx.fillRect(w*0.75, h*0.5, 14, h*0.35);
+            bgCtx.fillStyle = '#4a7c3f';
+            for (let i = 0; i < 4; i++) {
+                bgCtx.beginPath();
+                bgCtx.ellipse(w*0.75 + 7 + Math.cos(i * Math.PI/2) * 30, h*0.5 - 10 + Math.sin(i * Math.PI/2) * 20, 30, 12, i * Math.PI/4, 0, Math.PI*2);
+                bgCtx.fill();
+            }
+        } else {
+            // Лес
+            bgCtx.fillStyle = '#7ce0b8';
+            bgCtx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 4; i++) {
+                const x = w*0.15 + i*w*0.22;
+                const th = h*0.4 + Math.random()*h*0.15;
+                bgCtx.fillStyle = '#8b7355';
+                bgCtx.fillRect(x, h*0.85 - th, 16, th);
+                bgCtx.fillStyle = i%2 ? '#3ddbb0' : '#2fa66a';
+                bgCtx.beginPath();
+                bgCtx.arc(x + 8, h*0.85 - th - 20, 45, 0, Math.PI*2);
+                bgCtx.fill();
+            }
+            bgCtx.fillStyle = '#3d5a2e';
+            bgCtx.fillRect(0, h*0.88, w, h*0.12);
+        }
+    }
+
+    function drawExtras() {
+        fgCtx.globalCompositeOperation = 'source-over';   // РИСУЕМ нормально
+        fgCtx.clearRect(0, 0, fg.width, fg.height);
+        const w = fg.width, h = fg.height;
+        const colors = ['#ff2222','#22cc22','#2266ff','#ff22cc','#ffaa00','#00cccc','#ff66aa','#8844ff'];
+        const types = ['circle','square','star','scribble','triangle'];
+        const count = 8 + Math.floor(Math.random() * 6);
+        for (let i = 0; i < count; i++) {
+            const x = 40 + Math.random() * (w - 80);
+            const y = 40 + Math.random() * (h - 80);
+            const size = 18 + Math.random() * 22;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const type = types[Math.floor(Math.random() * types.length)];
+            fgCtx.fillStyle = color;
+            fgCtx.strokeStyle = color;
+            if (type === 'circle') {
+                fgCtx.beginPath(); fgCtx.arc(x, y, size/2, 0, Math.PI*2); fgCtx.fill();
+            } else if (type === 'square') {
+                fgCtx.fillRect(x - size/2, y - size/2, size, size);
+            } else if (type === 'triangle') {
+                fgCtx.beginPath();
+                fgCtx.moveTo(x, y - size/2);
+                fgCtx.lineTo(x + size/2, y + size/2);
+                fgCtx.lineTo(x - size/2, y + size/2);
+                fgCtx.closePath(); fgCtx.fill();
+            } else if (type === 'star') {
+                fgCtx.beginPath();
+                for (let j = 0; j < 5; j++) {
+                    const ang = j * 4 * Math.PI / 5 - Math.PI / 2;
+                    const px = x + Math.cos(ang) * size * 0.6;
+                    const py = y + Math.sin(ang) * size * 0.6;
+                    j === 0 ? fgCtx.moveTo(px, py) : fgCtx.lineTo(px, py);
+                }
+                fgCtx.closePath(); fgCtx.fill();
+            } else {
+                fgCtx.lineWidth = 5;
+                fgCtx.beginPath();
+                fgCtx.moveTo(x - size, y);
+                fgCtx.bezierCurveTo(x - size/3, y - size, x + size/3, y + size, x + size, y);
+                fgCtx.stroke();
+            }
+        }
+        fgCtx.globalCompositeOperation = 'source-over';
+    }
+
+    function measureRemaining() {
+        try {
+            const img = fgCtx.getImageData(0, 0, fg.width, fg.height);
+            const data = img.data;
+            let count = 0;
+            for (let i = 3; i < data.length; i += 4) if (data[i] > 30) count++;
+            return count;
+        } catch (e) { return 0; }
+    }
+
+    drawState.erase.measure = measureRemaining;
+    drawState.erase.drawBg = drawBg;
+    drawState.erase.drawExtras = drawExtras;
+
+    function eraseAt(x, y) {
+        fgCtx.globalCompositeOperation = 'destination-out';   // только тут ставим
+        fgCtx.beginPath();
+        fgCtx.arc(x, y, 26, 0, Math.PI * 2);
+        fgCtx.fill();
+        fgCtx.globalCompositeOperation = 'source-over';
+    }
+
+    function pos(e) {
+        const r = fg.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (fg.width / r.width), y: (e.clientY - r.top) * (fg.height / r.height) };
+    }
+
+    function updateProgress() {
+        const remaining = measureRemaining();
+        const progress = drawState.erase.initialPixels > 0 ? 1 - remaining / drawState.erase.initialPixels : 0;
+        $('#eraseInfo').textContent = `Сотри лишнее 🧽 — прогресс ${Math.round(progress * 100)}%`;
+        return progress;
+    }
+    function checkWin() {
+        if (drawState.erase.won) return;
+        const progress = updateProgress();
+        if (progress >= 0.9) {
+            drawState.erase.won = true;
+            $('#eraseInfo').textContent = '🎉 Молодец! Всё стёрто!';
+            beep(880, 0.15, 'sine', 0.07);
+            setTimeout(() => beep(1180, 0.2, 'sine', 0.07), 140);
+            toast('🎉 Все лишние фигуры стёрты!');
+        }
+    }
+
+    fg.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (drawState.erase.won) return;
+        try { fg.setPointerCapture(e.pointerId); } catch (err) {}
+        drawState.erase.erasing = true;
+        const p = pos(e);
+        drawState.erase.lastPt = p;
+        eraseAt(p.x, p.y);
+    });
+    fg.addEventListener('pointermove', e => {
+        if (!drawState.erase.erasing) return;
+        e.preventDefault();
+        const p = pos(e);
+        const last = drawState.erase.lastPt;
+        const dx = p.x - last.x, dy = p.y - last.y;
+        const dist = Math.hypot(dx, dy);
+        const steps = Math.max(1, Math.ceil(dist / 10));
+        for (let i = 1; i <= steps; i++) eraseAt(last.x + dx * i / steps, last.y + dy * i / steps);
+        drawState.erase.lastPt = p;
+    });
+    const stopErase = () => {
+        if (!drawState.erase.erasing) return;
+        drawState.erase.erasing = false;
+        checkWin();
+    };
+    fg.addEventListener('pointerup', stopErase);
+    fg.addEventListener('pointercancel', stopErase);
+    fg.addEventListener('pointerleave', () => { if (!fg.hasPointerCapture) stopErase(); });
+
+    $('#eraseReset').onclick = () => startEraseGame();
+
+    startEraseGame();
+}
+
+function startEraseGame() {
+    drawState.erase.won = false;
+    drawState.erase.erasing = false;
+    drawState.erase.initialPixels = 0;
+    if (drawState.erase.drawBg) drawState.erase.drawBg();
+    if (drawState.erase.drawExtras) drawState.erase.drawExtras();
+    if (drawState.erase.measure) drawState.erase.initialPixels = drawState.erase.measure();
+    const info = $('#eraseInfo');
+    if (info) info.textContent = 'Сотри все лишние фигуры 🧽 — прогресс 0%';
+}
+
+/* =====================================================================
+   КОСМОС
+   ===================================================================== */
+let spaceReady = false;
+function initSpace() {
+    if (spaceReady) return;
+    spaceReady = true;
+    const scene = $('#spaceScene');
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 95; i++) {
+        const s = document.createElement('i');
+        s.className = 'space-star';
+        const size = (1 + Math.random() * 2.2).toFixed(2);
+        s.style.left = (Math.random()*100).toFixed(2) + '%';
+        s.style.top  = (Math.random()*100).toFixed(2) + '%';
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.animationDelay = (Math.random()*4).toFixed(2) + 's';
+        s.style.animationDuration = (2 + Math.random()*3).toFixed(2) + 's';
+        frag.appendChild(s);
+    }
+    scene.appendChild(frag);
+    [['o1',190,9,false],['o2',280,15,true],['o3',350,22,false]].forEach(([cls,size,dur,rev]) => {
+        const o = el('div','space-orbit ' + cls);
+        o.style.width = size + 'px'; o.style.height = size + 'px';
+        o.style.margin = (-size/2) + 'px 0 0 ' + (-size/2) + 'px';
+        o.style.animationDuration = dur + 's';
+        if (rev) o.style.animationDirection = 'reverse';
+        o.appendChild(el('div','space-moon'));
+        scene.appendChild(o);
+    });
+    scene.appendChild(el('div','space-shoot'));
+}
+
+/* =====================================================================
+   КОТИКИ
+   ===================================================================== */
+function initCats() {
+    const img = $('#catImg');
+    if (img.src) return;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+        <rect width="600" height="400" rx="24" fill="#fff3d6"/>
+        <circle cx="300" cy="170" r="120" fill="#ffe6a7"/>
+        <text x="300" y="200" font-size="130" text-anchor="middle" dominant-baseline="middle">🐱</text>
+        <text x="300" y="320" font-size="28" font-family="sans-serif" font-weight="bold" fill="#1d1b4d" text-anchor="middle">Тут скоро будут котики</text>
+    </svg>`;
+    img.src = svgUri(svg);
+}
+
+/* =====================================================================
+   СТАТИСТИКА
+   ===================================================================== */
+const LEVEL_NAME = { easy:'😊 Легко', medium:'😐 Средне', hard:'😈 Сложно' };
+
+function renderStats() {
+    const b = stats.bot, p = stats.pvp, hi = stats.hi || {}, pong = stats.pong || {};
+    let html = '';
+    html += `<div class="stats-block"><h3>🤖 Крестики-нолики (бот)</h3>`;
+    ['easy','medium','hard'].forEach(l => {
+        const s = b[l];
+        html += `<div class="stat-row"><span>${LEVEL_NAME[l]}</span><span>🏆 ${s.w} · 💀 ${s.l} · 🤝 ${s.d} <em>(${s.w+s.l+s.d})</em></span></div>`;
+    });
+    html += `</div>`;
+    html += `<div class="stats-block"><h3>👥 Крестики-нолики (2 игрока)</h3>
+        <div class="stat-row"><span>❌ побед</span><span>${p.x}</span></div>
+        <div class="stat-row"><span>⭕ побед</span><span>${p.o}</span></div>
+        <div class="stat-row"><span>🤝 ничьих</span><span>${p.d}</span></div>
+    </div>`;
+    html += `<div class="stats-block"><h3>🏓 Пинг-понг</h3>
+        <div class="stat-row"><span>Против бота</span><span>🏆 ${pong.botWins || 0} · 💀 ${pong.botLosses || 0}</span></div>
+        <div class="stat-row"><span>Два игрока</span><span>1️⃣ ${pong.p1 || 0} · 2️⃣ ${pong.p2 || 0}</span></div>
+    </div>`;
+    const rows = [
+        ['🐍 Змейка', hi.snake],['🧱 Крушитель', hi.breakout],['🔢 2048', hi.g2048],
+        ['🧮 Пятнашки (ходов)', hi.fifteen],['🧩 Пазл (ходов)', hi.puzzle],
+        ['🟦 Тетрис', hi.tetris],['🟪 Block Blast', hi.block],['🦘 Doodle Jump', hi.doodle],
+        ['🐤 Flappy Bird', hi.flappy],['🦖 Динозаврик', hi.dino]
+    ].filter(r => r[1] > 0);
+    const extra = [];
+    if (hi.memory > 0) extra.push(['🃏 Карточки (ходов)', hi.memory]);
+    if (hi.simon > 0)  extra.push(['🧠 Саймон (раундов)', hi.simon]);
+    if (hi.react > 0)  extra.push(['⚡ Реакция', hi.react + ' мс']);
+    if (rows.length || extra.length) {
+        html += `<div class="stats-block"><h3>🏅 Рекорды</h3>`;
+        rows.forEach(([n, v]) => { html += `<div class="stat-row"><span>${n}</span><span>${v}</span></div>`; });
+        extra.forEach(([n, v]) => { html += `<div class="stat-row"><span>${n}</span><span>${v}</span></div>`; });
+        html += `</div>`;
+    }
+    $('#statsBody').innerHTML = html;
+}
+
+function buildStatsText() {
+    const b = stats.bot, p = stats.pvp, hi = stats.hi || {}, pong = stats.pong || {};
+    const name = profile ? profile.name : 'Игрок';
+    return [
+        `🦉 Статистика — ${name}`, '',
+        '🤖 Крестики-нолики с ботом:',
+        `   😊 ${b.easy.w}/${b.easy.l}/${b.easy.d}`,
+        `   😐 ${b.medium.w}/${b.medium.l}/${b.medium.d}`,
+        `   😈 ${b.hard.w}/${b.hard.l}/${b.hard.d}`, '',
+        '👥 Два игрока:', `   ❌ ${p.x} · ⭕ ${p.o} · 🤝 ${p.d}`, '',
+        '🏓 Пинг-понг:', `   🤖 ${pong.botWins || 0}/${pong.botLosses || 0} · 👥 ${pong.p1 || 0}/${pong.p2 || 0}`, '',
+        '🏅 Рекорды:',
+        `   🐍 ${hi.snake||0} · 🧱 ${hi.breakout||0} · 🔢 ${hi.g2048||0}`,
+        `   🧮 ${hi.fifteen||'—'} · 🧩 ${hi.puzzle||'—'} · 🟦 ${hi.tetris||0}`,
+        `   🟪 ${hi.block||0} · 🦘 ${hi.doodle||0} · 🐤 ${hi.flappy||0}`,
+        `   🦖 ${hi.dino||0} · 🧠 ${hi.simon||0} · 🃏 ${hi.memory||'—'} · ⚡ ${hi.react ? hi.react+' мс' : '—'}`
+    ].join('\n');
+}
+
+async function shareStats() {
+    const text = buildStatsText();
+    try {
+        if (navigator.share) await navigator.share({ title: 'Моя статистика', text });
+        else if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            toast('Скопировано в буфер обмена! 📋');
+        } else toast('Копирование не поддерживается 😔');
+    } catch (e) {}
+}
+
+/* =====================================================================
+   СОБЫТИЯ
+   ===================================================================== */
+function wireEvents() {
+    $('#emojiGrid').addEventListener('click', e => {
+        const b = e.target.closest('.emoji-btn'); if (!b) return;
+        draft.emoji = b.dataset.emoji; syncSetupSelection(); popEl($('#setupAvatar'));
+    });
+    $('#bgGrid').addEventListener('click', e => {
+        const b = e.target.closest('.bg-btn'); if (!b) return;
+        draft.bg = Number(b.dataset.bg); syncSetupSelection(); popEl($('#setupAvatar'));
+    });
+    $('#themeGrid').addEventListener('click', e => {
+        const b = e.target.closest('.theme-btn'); if (!b) return;
+        draft.theme = b.dataset.theme; syncSetupSelection(); applyTheme(draft.theme, true);
+    });
+    $('#inpName').addEventListener('input', e => {
+        draft.name = e.target.value;
+        $('#setupName').textContent = draft.name || 'Имя';
+        $('#inpName').classList.remove('invalid');
+    });
+    $('#setupSave').addEventListener('click', () => {
+        const name = $('#inpName').value.trim();
+        if (!name) {
+            $('#inpName').classList.add('invalid');
+            $('#inpName').focus();
+            toast('Пожалуйста, введи имя профиля');
+            return;
+        }
+        profile = { emoji: draft.emoji, bg: draft.bg, name, theme: draft.theme };
+        persist();
+        applyTheme(profile.theme, true);
+        renderMain(true);
+        showScreen('main');
+        toast('Профиль сохранён! ✨');
+    });
+    $('#setupCancel').addEventListener('click', () => {
+        if (profile) applyTheme(profile.theme, true);
+        showScreen('main');
+    });
+
+    $('#btnSettings').addEventListener('click', () => openSetup(true));
+    $('#btnStats').addEventListener('click', () => openModal('m-stats'));
+
+    $$('[data-panel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const panel = btn.dataset.panel;
+            if (panel === 'games') { openGames(); return; }
+            if (panel === 'cats') initCats();
+            openModal('m-' + panel);
+        });
+    });
+
+    const phrases = ["Ура, я это сделал и теперь вижу этот текст ⌂ ☺"];
+    let n = 0;
+    $('#btn').addEventListener('click', () => {
+        $('#hello').textContent = phrases[n % phrases.length];
+        n++;
+    });
+
+    $$('.modal').forEach(m => {
+        m.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(m); });
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            const open = document.querySelector('.modal.open');
+            if (open) closeModal(open);
+        }
+    });
+
+    $('#rulesPlay').addEventListener('click', () => {
+        if (!currentGame) return;
+        const g = currentGame;
+        showGameView('play');
+        mountGame(g.id);
+    });
+
+    $$('[data-draw-mode]').forEach(b => {
+        b.addEventListener('click', () => showDrawView(b.dataset.drawMode));
+    });
+
+    $('#shareStats').addEventListener('click', shareStats);
+}
+
+/* =====================================================================
+   СТАРТ
+   ===================================================================== */
+function init() {
+    buildSetup();
+    wireEvents();
+    if (loadAll()) {
+        applyTheme(profile.theme, false);
+        renderMain(false);
+        showScreen('main');
+    } else {
+        openSetup(false);
+    }
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            document.documentElement.classList.remove('booting');
+        });
+    });
+}
+
+init();
+</script>
+</body>
+</html>
